@@ -224,9 +224,7 @@ Este projeto altera componentes de sistema, temas, KWin, Plasma e terminal se vo
 
 # AeroThemePlasma upstream README
 
-## HIATUS NOTICE: This is a long overdue announcement, but development will slow down significantly as a result of real life priorities I have to take care of first. Estimated time until I continue development is unknown, but don't expect anything significant in the following few months, until August, probably. Thank you for your patience and support.
-
-## Microsoft® Windows™ is a registered trademark of Microsoft® Corporation. This name is used for referential use only, and does not aim to usurp copyrights from Microsoft. Microsoft Ⓒ 2025 All rights reserved. All resources belong to Microsoft Corporation.
+## Microsoft® Windows™ is a registered trademark of Microsoft® Corporation. This name is used for referential use only, and does not aim to usurp copyrights from Microsoft. Microsoft Ⓒ 2026 All rights reserved. All resources belong to Microsoft Corporation.
 
 ## Introduction
 
@@ -235,11 +233,9 @@ This is a project which aims to recreate the look and feel of Windows 7 as much 
 ATP is in constant development and testing, it has been tested on:
 
 - Arch Linux x64 and other Arch derivatives
-- Plasma 6.6.1, KDE Frameworks 6.23.0, Qt 6.10.2
+- Plasma 6.8.0, KDE Frameworks 6.30.0, Qt 6.11.2
 - 96 DPI scaling, multi monitor
-- X11, Wayland*
-
-*AeroThemePlasma currently lacks full Wayland support, which may result in Wayland-specific issues. 
+- Wayland, X11 (Before Plasma 6.8)
 
 ## This software comes "as is" without warranty of any kind. It's always recommended to make backups of your system just in case. I am not responsible for broken systems, please proceed with caution.
 
@@ -248,8 +244,6 @@ The Plasma 5 version of ATP is available as a tag in this repository, however it
 If you find my work valuable consider donating:
 
 <a href='https://ko-fi.com/M4M2NJ9PJ' target='_blank'><img height='42' style='border:0px;height:42px;' src='https://storage.ko-fi.com/cdn/kofi2.png?v=3' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
-
-[![](https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/ZDeT6vdqMp)
 
 [AeroThemePlasma](https://github.com/aeroshell-desktop/aerothemeplasma) and all of its AeroShell components are available as read-only [GitHub mirrors](https://github.com/aeroshell-desktop/).
 
@@ -293,6 +287,10 @@ Huge thanks to everyone who helped out along the way by contributing, testing, p
 
 - [MondySpartan](https://www.deviantart.com/mondyspartan/art/Windows-10-Year-2010-Edition-1016859431) for inspiring the notification design
 
+### Contributing 
+
+If you with to contribute in any way, please read [CONTRIBUTING](./CONTRIBUTING.md) for more details.
+
 ### Cool projects you should really check out
 
 - [Geckium](https://github.com/angelbruni/Geckium) by AngelBruni
@@ -311,17 +309,35 @@ Huge thanks to everyone who helped out along the way by contributing, testing, p
 Initially I wanted to make a Vista variant of AeroThemePlasma but [catpswin56](https://gitgud.io/catpswin56) beat me to it, use [VistaThemePlasma](https://gitgud.io/aeroshell/vtp/vistathemeplasma) if you want a Vista theme.
 
 ## Aero apps for AeroThemePlasma
+To install most of these, the commands to run after cloning are: 
+
+```
+cmake -DCMAKE_INSTALL_PREFIX=/usr -B build . 
+cmake --build build
+sudo cmake --install build
+```
+
+### Complete re-creations
+- [Linux Explorer](https://github.com/actuallyaridan/linux-explorer) by ActuallyAridan
+- [Control Panel](https://github.com/actuallyaridan/linux-control) by ActuallyAridan
+- [Device Manager](https://github.com/actuallyaridan/linux-devmgmt) by ActuallyAridan
+- [Windows 7 Minesweeper](https://github.com/actuallyaridan/linux-minesweeper) by ActuallyAridan
+- [TuxManager](https://github.com/benapetr/TuxManager) (task manager) by benapetr
+- [Gadgets](https://gitgud.io/catpswin56/win-gadgets) by catpswin56
+- [execbin](https://gitgud.io/catpswin56/execbin) (run dialog) by catpswin56
+- [LinVer](https://gitgud.io/wackyideas/linver) (version dialog)
+
+### KDE app forks
 - [Aero Dolphin](https://gitgud.io/atmk/dolphin-aero) by Albert Tomanek
 - [Aero GwenView](https://gitgud.io/atmk/gwenview-aero) by Albert Tomanek
 - [Aero KolourPaint](https://invent.kde.org/albert-tomanek/kolourpaint/-/tree/saribbon-aero) by Albert Tomanek
-- [Gadgets](https://gitgud.io/catpswin56/win-gadgets) by catpswin56
-- [WinXplorer](https://gitgud.io/catpswin56/winxplorer) by catpswin56
-- [execbin](https://gitgud.io/catpswin56/execbin) (run dialog) by catpswin56
-- [LinVer](https://gitgud.io/wackyideas/linver) (version dialog) by WackyIdeas
-- [Device Manager](https://github.com/actuallyaridan/linux-devmgmt) by ActuallyAridan
-- ~~[Sevulet](https://gitgud.io/snailatte/sevulet) by [snailatte](https://gitgud.io/snailatte)~~
 
-To install most of these, the commands to run after cloning are: `mkdir build; cd build; cmake .. -DCMAKE_INSTALL_PREFIX=/usr; sudo make install`.
+### Other Aero Apps
+- [Aero App Store](https://gitgud.io/atmk/app-store/-/tree/flatpak?ref_type=heads) by Albert Tomanek
+
+### Development Libraries
+- [libAeroQt](https://gitgud.io/atmk/libaero-qt) -- Re-usable QtWidgets and QML components for writing Aero apps. Also contains function to make glassy window headers.
+- [SARibbon](https://github.com/czyt1988/SARibbon) -- Ribbon control for Qt. Gets styled by libAeroQt.
 
 ## Screenshots
 

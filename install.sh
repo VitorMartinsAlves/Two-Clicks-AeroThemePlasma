@@ -11,6 +11,10 @@ source "$SCRIPT_DIR/scripts/install_manifest.sh"
 # shellcheck source=scripts/installer_lock.sh
 source "$SCRIPT_DIR/scripts/installer_lock.sh"
 
+# AeroThemePlasma's upstream branches follow the Plasma major/minor release.
+# Plasma 6.8 is the branch currently published by the AeroShell repositories.
+BRANCH_VERSION="${ATP_BRANCH:-Plasma/6.8}"
+
 log() {
     printf '\033[1;34m==>\033[0m %s\n' "$*"
 }
@@ -138,6 +142,9 @@ install_arch_deps() {
         qt6-svg
         qt6-wayland
         plasma-wayland-protocols
+        wayland-protocols
+        vulkan-headers
+        libepoxy
         plasma5support
         shared-mime-info
         kvantum
@@ -148,11 +155,15 @@ install_arch_deps() {
         plasma-pa
         plasma-workspace
         plasma-desktop
+        kwin
+        kdecoration
+        libplasma
+        libksysguard
+        plasma-activities
+        plasma-activities-stats
+        layer-shell-qt
+        polkit-qt6
     )
-
-    if ! has_arg --skip-x11; then
-        packages+=(kwin-x11 plasma-x11-session)
-    fi
 
     local missing
     missing="$(pacman -T "${packages[@]}" || true)"
@@ -218,16 +229,23 @@ ensure_tools() {
 clone_or_update() {
     local url=$1
     local dir=$2
+    local branch=${3:-$BRANCH_VERSION}
 
     if [[ -d "$dir/.git" ]]; then
-        log "Atualizando $dir"
-        git -C "$dir" fetch --prune
-        git -C "$dir" pull --ff-only
+        log "Atualizando $dir ($branch)"
+        git -C "$dir" fetch --prune origin
+        if git -C "$dir" show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+            git -C "$dir" checkout "$branch"
+            git -C "$dir" pull --ff-only origin "$branch"
+        else
+            git -C "$dir" checkout "$branch" 2>/dev/null \
+                || die "O branch '$branch' nao existe em $url."
+        fi
     elif [[ -e "$dir" ]]; then
-        die "A pasta repos/$dir ja existe, mas nao e um repositorio git. Renomeie/remova essa pasta e rode de novo."
+        die "A pasta $dir ja existe, mas nao e um repositorio git. Renomeie/remova essa pasta e rode de novo."
     else
-        log "Clonando $dir"
-        git clone "$url" "$dir"
+        log "Clonando $dir ($branch)"
+        git clone --branch "$branch" "$url" "$dir"
     fi
 }
 
@@ -236,10 +254,24 @@ build_install_cmake() {
     local build_dir=$2
     shift 2
 
+    local jobs="${ATP_JOBS:-}"
+    if [[ -z "$jobs" ]]; then
+        # 28 threads + 8 GB of RAM: more than ~12 parallel C++ jobs usually
+        # starts swapping heavily instead of finishing faster.
+        jobs=$(( $(nproc) < 12 ? $(nproc) : 12 ))
+    fi
+
+    local generator=()
+    if [[ -z "${CMAKE_GENERATOR:-}" && ! -f "$build_dir/CMakeCache.txt" ]] \
+        && command -v ninja >/dev/null 2>&1; then
+        generator=(-G Ninja)
+    fi
+
     log "Configurando $source_dir ($build_dir)"
-    cmake -DCMAKE_INSTALL_PREFIX=/usr "$@" -B "$build_dir" "$source_dir"
-    log "Compilando $source_dir"
-    cmake --build "$build_dir"
+    cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        "${generator[@]}" "$@" -B "$build_dir" "$source_dir"
+    log "Compilando $source_dir (jobs=$jobs)"
+    cmake --build "$build_dir" --parallel "$jobs"
     log "Instalando $source_dir"
     "$SU_CMD" cmake --install "$build_dir"
 }
@@ -256,27 +288,13 @@ copy_manifest() {
     fi
 }
 
-patch_aeroshell_kwin_components() {
-    local cmake_file
-    local files=(
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/x11/kde-effects-aeroglassblur/CMakeLists.txt"
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/x11/aeroglide/CMakeLists.txt"
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/x11/startupfeedback/CMakeLists.txt"
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/wayland/aeroglide/CMakeLists.txt"
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/wayland/kde-effects-aeroglassblur/CMakeLists.txt"
-        "$CUR_DIR/repos/aeroshell-kwin-components/effects_cpp/wayland/startupfeedback/CMakeLists.txt"
-    )
-
-    for cmake_file in "${files[@]}"; do
-        [[ -f "$cmake_file" ]] || continue
-        # shellcheck disable=SC2016 # The CMake variable is a literal sed pattern.
-        sed -i '/^add_definitions(${Qt6Widgets_DEFINITIONS})$/d' "$cmake_file"
-    done
-}
-
 install_dependencies
 set_install_dirs
 ensure_tools
+
+if has_arg --skip-x11; then
+    warn "O branch $BRANCH_VERSION do AeroThemePlasma tem apenas componentes Wayland; --skip-x11 sera ignorado."
+fi
 
 mkdir -p "$CUR_DIR/repos" "$CUR_DIR/manifest"
 cd "$CUR_DIR/repos"
@@ -291,16 +309,8 @@ build_install_cmake "$CUR_DIR/repos/uac-polkit-agent" "$CUR_DIR/repos/uac-polkit
 copy_manifest "$CUR_DIR/repos/uac-polkit-agent/build/install_manifest.txt" uac-polkit-agent_install_manifest.txt
 
 clone_or_update https://gitgud.io/aeroshell/smod.git smod
-log "Compilando e instalando smod"
-(
-    cd "$CUR_DIR/repos/smod"
-    bash install.sh "${INSTALL_ARGS[@]}"
-)
+build_install_cmake "$CUR_DIR/repos/smod" "$CUR_DIR/repos/smod/build"
 copy_manifest "$CUR_DIR/repos/smod/build/install_manifest.txt" smod_install_manifest.txt
-copy_manifest "$CUR_DIR/repos/smod/smodglow/build-wl/install_manifest.txt" smodglow_install_manifest.txt
-if ! has_arg --skip-x11; then
-    copy_manifest "$CUR_DIR/repos/smod/smodglow/build/install_manifest.txt" smodglow-x11_install_manifest.txt
-fi
 
 clone_or_update https://gitgud.io/aeroshell/aeroshell-workspace.git aeroshell-workspace
 build_install_cmake "$CUR_DIR/repos/aeroshell-workspace" "$CUR_DIR/repos/aeroshell-workspace/build"
@@ -309,37 +319,24 @@ build_install_cmake "$CUR_DIR/repos/aeroshell-workspace" "$CUR_DIR/repos/aeroshe
 copy_manifest "$CUR_DIR/repos/aeroshell-workspace/build/install_manifest.txt" aeroshell-workspace_install_manifest.txt
 
 clone_or_update https://gitgud.io/aeroshell/aeroshell-kwin-components.git aeroshell-kwin-components
-patch_aeroshell_kwin_components
 build_install_cmake "$CUR_DIR/repos/aeroshell-kwin-components" "$CUR_DIR/repos/aeroshell-kwin-components/build" \
     -DKWIN_BUILD_WAYLAND=ON
 copy_manifest "$CUR_DIR/repos/aeroshell-kwin-components/build/install_manifest.txt" aeroshell-kwin-components_install_manifest.txt
-if ! has_arg --skip-x11; then
-    build_install_cmake "$CUR_DIR/repos/aeroshell-kwin-components" "$CUR_DIR/repos/aeroshell-kwin-components/build_x11" \
-        -DKWIN_BUILD_WAYLAND=OFF \
-        -DKWIN_INSTALL_MISC=OFF
-    copy_manifest "$CUR_DIR/repos/aeroshell-kwin-components/build_x11/install_manifest.txt" aeroshell-kwin-components-x11_install_manifest.txt
-fi
 
-clone_or_update https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git aeroshell-sddm-kcm
+clone_or_update https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git aeroshell-sddm-kcm master
 build_install_cmake "$CUR_DIR/repos/aeroshell-sddm-kcm" "$CUR_DIR/repos/aeroshell-sddm-kcm/build"
 copy_manifest "$CUR_DIR/repos/aeroshell-sddm-kcm/build/install_manifest.txt" aeroshell-sddm-kcm_install_manifest.txt
 
-clone_or_update https://gitgud.io/aeroshell/atp/aerothemeplasma-icons aerothemeplasma-icons
+clone_or_update https://gitgud.io/aeroshell/atp/aerothemeplasma-icons.git aerothemeplasma-icons master
 build_install_cmake "$CUR_DIR/repos/aerothemeplasma-icons" "$CUR_DIR/repos/aerothemeplasma-icons/build"
 copy_manifest "$CUR_DIR/repos/aerothemeplasma-icons/build/install_manifest.txt" icons_install_manifest.txt
 
-clone_or_update https://gitgud.io/aeroshell/atp/aerothemeplasma-sounds aerothemeplasma-sounds
+clone_or_update https://gitgud.io/aeroshell/atp/aerothemeplasma-sounds.git aerothemeplasma-sounds master
 build_install_cmake "$CUR_DIR/repos/aerothemeplasma-sounds" "$CUR_DIR/repos/aerothemeplasma-sounds/build"
 copy_manifest "$CUR_DIR/repos/aerothemeplasma-sounds/build/install_manifest.txt" sounds_install_manifest.txt
 
 build_install_cmake "$CUR_DIR" "$CUR_DIR/build" "-DCMAKE_INSTALL_LIBEXECDIR=$LIBEXEC_DIR"
 copy_manifest "$CUR_DIR/build/install_manifest.txt" aerothemeplasma_install_manifest.txt
-if ! has_arg --skip-x11; then
-    build_install_cmake "$CUR_DIR" "$CUR_DIR/build_x11" \
-        "-DCMAKE_INSTALL_LIBEXECDIR=$LIBEXEC_DIR" \
-        -DINSTALL_X11_COMPONENTS=ON
-    copy_manifest "$CUR_DIR/build_x11/install_manifest.txt" aerothemeplasma-x11_install_manifest.txt
-fi
 
 log "Instalacao concluida."
-printf 'Reinicie a sessao do Plasma para carregar todos os componentes do AeroThemePlasma.\n'
+printf 'Reinicie a sessao do Plasma (ou entre na sessao AeroThemePlasma no SDDM) para carregar todos os componentes.\n'

@@ -106,8 +106,10 @@ Item {
         function newWatermark() {
             var component = Qt.createComponent("WatermarkConfigure.qml");
 
+
             watermarkConfigure = component.createObject(root, { purpose: "new" });
             watermarkConfigure.done.connect(watermarkManager.addWatermark);
+            watermarkConfigure.show();
         }
 
         function modify(index: int) {
@@ -123,6 +125,7 @@ Item {
                 horizontalAlignment: watermark.horizontalAlignment
             });
             watermarkConfigure.done.connect(watermarkManager.setWatermark);
+            watermarkConfigure.show();
         }
 
         function moveDown(index: int) {
@@ -184,7 +187,7 @@ Item {
                 }
                 case 5: {
                     addWatermark(0, "AeroThemePlasma", false, "FFFFFF", 2);
-                    addWatermark(0, "Build 6.5.0", false, "FFFFFF", 2);
+                    addWatermark(0, "Build 6.8.0", false, "FFFFFF", 2);
                     break;
                 }
             }

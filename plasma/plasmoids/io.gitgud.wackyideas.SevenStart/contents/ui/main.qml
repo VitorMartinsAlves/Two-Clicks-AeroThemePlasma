@@ -25,7 +25,6 @@ import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.private.kicker 0.1 as Kicker
 import org.kde.kquickcontrolsaddons as KQuickControlsAddons
-import org.kde.kwindowsystem
 import org.kde.ksvg as KSvg
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
@@ -40,7 +39,7 @@ PlasmoidItem {
     property alias rootModel: rootModel
     property QtObject globalFavorites: rootModel.favoritesModel
     property QtObject systemFavorites: rootModel.systemFavoritesModel
-    property bool compositingEnabled: KWindowSystem.isPlatformX11 ? KX11Extras.compositingActive : true
+    property bool compositingEnabled: true
 
     Plasmoid.constraintHints: Plasmoid.CanFillArea
     activationTogglesExpanded: false
@@ -48,8 +47,17 @@ PlasmoidItem {
     toolTipMainText: i18n("Start")
     toolTipSubText: ""
 
+    // If the url is empty (default value), then use the fallback url. Otherwise, return the url path relative to
+    // the location of the source code.
+    function getResolvedUrl(url, fallback) {
+
+        if (url.toString() === "" || !Plasmoid.fileExists(url)) {
+            return Qt.resolvedUrl(fallback);
+        }
+        return url;
+    }
+
     CompactRepresentation { id: compactRepresentation; anchors.fill: parent }
-    MenuRepresentation { id: menuRepresentation }
 
     // Used to run separate programs through this plasmoid.
     Plasma5Support.DataSource {
@@ -79,6 +87,28 @@ PlasmoidItem {
         id: windowSystem
     }
 
+    Item {
+        id: favoritesIds
+
+        property list<string> idList: {
+            var l = [];
+            for(var i = 0; i < favoritesIds.children.length; i++) {
+                if(favoritesIds.children[i].text) {
+                    l.push(favoritesIds.children[i].text);
+                }
+            }
+            return l;
+        }
+
+        Repeater {
+            model: globalFavorites
+            delegate: Item {
+                required property var model
+                property string text: model.favoriteId
+            }
+        }
+
+    }
     Kicker.RecentUsageModel {
         id: recentUsageModel
         favoritesModel: globalFavorites

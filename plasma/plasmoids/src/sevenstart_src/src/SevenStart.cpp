@@ -4,21 +4,26 @@
 */
 
 #include "SevenStart.h"
-#include <kwindowsystem.h>
+
+#include <QFileInfo>
 
 SevenStart::SevenStart(QObject *parentObject, const KPluginMetaData &data, const QVariantList &args)
     : Plasma::Applet(parentObject, data, args)
 {
-    connect(KX11Extras::self(), SIGNAL(compositingChanged(bool)), this, SLOT(onCompositingChanged(bool)));
-    connect(KWindowSystem::self(), SIGNAL(showingDesktopChanged(bool)), this, SLOT(onShowingDesktopChanged(bool)));
 }
 
 SevenStart::~SevenStart()
 {
-    if(inputMaskCache) delete inputMaskCache;
+}
+
+bool SevenStart::fileExists(QUrl path)
+{
+    if(!path.isLocalFile()) return false;
+
+    QFileInfo file(path.toLocalFile());
+    return file.exists() && file.isFile();
 }
 
 K_PLUGIN_CLASS(SevenStart)
-//K_PLUGIN_CLASS_WITH_JSON(SevenStart, "package/metadata.json")
 
 #include "SevenStart.moc"
