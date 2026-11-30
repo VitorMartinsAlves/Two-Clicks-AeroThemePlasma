@@ -3,6 +3,7 @@
 #include "ootbauthhelper.h"
 
 #include <KConfig>
+#include <KConfigGroup>
 #include <KUser>
 #include <QDebug>
 #include <QDir>

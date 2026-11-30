@@ -12,6 +12,10 @@ LayoutName=flip3d
 [MouseBindings]
 CommandTitlebarWheel=Nothing
 
+[Plugins]
+aeroglassblurEnabled=true
+blurEnabled=false
+
 [org.kde.kdecoration2]
 ButtonsOnLeft=M
 ButtonsOnRight=H_IAX

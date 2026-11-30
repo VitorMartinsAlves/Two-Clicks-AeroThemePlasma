@@ -105,6 +105,18 @@ bash scripts/setup_terminal.sh --install-font
 
 After installation, restart the Plasma session.
 
+### Flickering title bar (blur conflict)
+
+If the title bar background flickers continuously while the buttons and text stay stable, the native KWin **Blur** effect is probably running together with **Aero Glass Blur**. Both effects blur the same decoration and conflict, which makes translucent title bars flicker.
+
+`install.sh` now disables the native blur when Aero Glass Blur is enabled. To fix an existing installation without reinstalling, run:
+
+```bash
+bash scripts/fix_blur_conflict.sh
+```
+
+You can also do it in System Settings → Desktop Effects: disable **Blur** and keep **Aero Glass Blur** enabled.
+
 ## Warning
 
 This project changes system components, themes, KWin, Plasma, and the terminal if you run the helper scripts, and it can break your session if used with a different Plasma version than expected. Make a backup before using it.
@@ -215,6 +227,18 @@ bash scripts/setup_terminal.sh --install-font
 ```
 
 Depois da instalacao, reinicie a sessao do Plasma.
+
+### Barra de titulo cintilando (conflito de blur)
+
+Se o fundo da barra de titulo fica piscando sem parar enquanto os botoes e o texto continuam normais, provavelmente o efeito **Blur** nativo do KWin esta ativo junto com o **Aero Glass Blur**. Os dois borram a mesma decoracao e entram em conflito, o que faz a barra translucida cintilar.
+
+O `install.sh` agora desativa o blur nativo quando o Aero Glass Blur esta ativo. Para corrigir uma instalacao existente sem reinstalar, rode:
+
+```bash
+bash scripts/fix_blur_conflict.sh
+```
+
+Voce tambem pode fazer isso em Configuracoes do Sistema → Efeitos de Area de Trabalho: desative **Blur** e mantenha **Aero Glass Blur** ativado.
 
 ## Aviso
 

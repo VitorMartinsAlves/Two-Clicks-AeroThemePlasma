@@ -210,58 +210,82 @@ bool EffectsModel::setData(const QModelIndex &index, const QVariant &value, int 
 
 void EffectsModel::loadBuiltInEffects(const KConfigGroup &kwinConfig)
 {
-    const QString rootDirectory = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
-                                                         QStringLiteral("kwin-wayland/builtin-effects"),
-                                                         QStandardPaths::LocateDirectory);
+    // Plasma 6.8 moved the built-in effect metadata from
+    // "kwin-wayland/builtin-effects" to "kwin/builtin-effects". Search both so
+    // that effects such as the native blur can still be found and disabled
+    // when the Aero Glass Blur effect is used instead.
+    const QStringList builtInEffectPaths{
+        QStringLiteral("kwin/builtin-effects"),
+        QStringLiteral("kwin-wayland/builtin-effects"),
+    };
+
+    QStringList rootDirectories;
+    for (const QString &path : builtInEffectPaths) {
+        const QString rootDirectory = QStandardPaths::locate(QStandardPaths::GenericDataLocation, path, QStandardPaths::LocateDirectory);
+        if (!rootDirectory.isEmpty() && !rootDirectories.contains(rootDirectory)) {
+            rootDirectories.append(rootDirectory);
+        }
+    }
 
     const QStringList nameFilters{QStringLiteral("*.json")};
-    QDirIterator it(rootDirectory, nameFilters, QDir::Files);
-    while (it.hasNext()) {
-        it.next();
+    for (const QString &rootDirectory : rootDirectories) {
+        QDirIterator it(rootDirectory, nameFilters, QDir::Files);
+        while (it.hasNext()) {
+            it.next();
 
-        const KPluginMetaData metaData = KPluginMetaData::fromJsonFile(it.filePath());
-        if (!metaData.isValid()) {
-            continue;
-        }
+            const KPluginMetaData metaData = KPluginMetaData::fromJsonFile(it.filePath());
+            if (!metaData.isValid()) {
+                continue;
+            }
 
-        EffectData effect;
-        effect.name = metaData.name();
-        effect.description = metaData.description();
-        effect.authorName = i18n("KWin development team");
-        effect.authorEmail = QString(); // not used at all
-        effect.license = metaData.license();
-        effect.version = metaData.version();
-        effect.untranslatedCategory = metaData.category();
-        effect.category = translatedCategory(metaData.category());
-        effect.serviceName = metaData.pluginId();
-        effect.iconName = metaData.iconName();
-        effect.enabledByDefault = metaData.isEnabledByDefault();
-        effect.supported = true;
-        effect.enabledByDefaultFunction = false;
-        effect.internal = false;
-        effect.configModule = metaData.value(QStringLiteral("X-KDE-ConfigModule"));
-        effect.website = QUrl(metaData.website());
+            // The same effect may be present in both directories during an
+            // upgrade; only add it once.
+            const QString serviceName = metaData.pluginId();
+            if (std::any_of(m_pendingEffects.cbegin(), m_pendingEffects.cend(), [&serviceName](const EffectData &effect) {
+                    return effect.serviceName == serviceName;
+                })) {
+                continue;
+            }
 
-        if (metaData.rawData().contains("org.kde.kwin.effect")) {
-            const QJsonObject d(metaData.rawData().value("org.kde.kwin.effect").toObject());
-            effect.exclusiveGroup = d.value("exclusiveGroup").toString();
-            effect.enabledByDefaultFunction = d.value("enabledByDefaultMethod").toBool();
-            effect.internal = d.value("internal").toBool();
-        }
+            EffectData effect;
+            effect.name = metaData.name();
+            effect.description = metaData.description();
+            effect.authorName = i18n("KWin development team");
+            effect.authorEmail = QString(); // not used at all
+            effect.license = metaData.license();
+            effect.version = metaData.version();
+            effect.untranslatedCategory = metaData.category();
+            effect.category = translatedCategory(metaData.category());
+            effect.serviceName = metaData.pluginId();
+            effect.iconName = metaData.iconName();
+            effect.enabledByDefault = metaData.isEnabledByDefault();
+            effect.supported = true;
+            effect.enabledByDefaultFunction = false;
+            effect.internal = false;
+            effect.configModule = metaData.value(QStringLiteral("X-KDE-ConfigModule"));
+            effect.website = QUrl(metaData.website());
 
-        const QString enabledKey = QStringLiteral("%1Enabled").arg(effect.serviceName);
-        if (kwinConfig.hasKey(enabledKey)) {
-            effect.status = effectStatus(kwinConfig.readEntry(effect.serviceName + "Enabled", effect.enabledByDefault));
-        } else if (effect.enabledByDefaultFunction) {
-            effect.status = Status::EnabledUndeterminded;
-        } else {
-            effect.status = effectStatus(effect.enabledByDefault);
-        }
+            if (metaData.rawData().contains("org.kde.kwin.effect")) {
+                const QJsonObject d(metaData.rawData().value("org.kde.kwin.effect").toObject());
+                effect.exclusiveGroup = d.value("exclusiveGroup").toString();
+                effect.enabledByDefaultFunction = d.value("enabledByDefaultMethod").toBool();
+                effect.internal = d.value("internal").toBool();
+            }
 
-        effect.originalStatus = effect.status;
+            const QString enabledKey = QStringLiteral("%1Enabled").arg(effect.serviceName);
+            if (kwinConfig.hasKey(enabledKey)) {
+                effect.status = effectStatus(kwinConfig.readEntry(effect.serviceName + "Enabled", effect.enabledByDefault));
+            } else if (effect.enabledByDefaultFunction) {
+                effect.status = Status::EnabledUndeterminded;
+            } else {
+                effect.status = effectStatus(effect.enabledByDefault);
+            }
 
-        if (shouldStore(effect)) {
-            m_pendingEffects << effect;
+            effect.originalStatus = effect.status;
+
+            if (shouldStore(effect)) {
+                m_pendingEffects << effect;
+            }
         }
     }
 }

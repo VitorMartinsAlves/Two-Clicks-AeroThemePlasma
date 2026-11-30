@@ -256,9 +256,10 @@ build_install_cmake() {
 
     local jobs="${ATP_JOBS:-}"
     if [[ -z "$jobs" ]]; then
-        # 28 threads + 8 GB of RAM: more than ~12 parallel C++ jobs usually
-        # starts swapping heavily instead of finishing faster.
-        jobs=$(( $(nproc) < 12 ? $(nproc) : 12 ))
+        # 28 threads / 14 physical cores + 15 GB of RAM: one job per physical
+        # core is the practical ceiling here; more than that starts swapping.
+        # Override with ATP_JOBS if your machine has more RAM/cores.
+        jobs=$(( $(nproc) < 14 ? $(nproc) : 14 ))
     fi
 
     local generator=()
@@ -322,6 +323,12 @@ clone_or_update https://gitgud.io/aeroshell/aeroshell-kwin-components.git aerosh
 build_install_cmake "$CUR_DIR/repos/aeroshell-kwin-components" "$CUR_DIR/repos/aeroshell-kwin-components/build" \
     -DKWIN_BUILD_WAYLAND=ON
 copy_manifest "$CUR_DIR/repos/aeroshell-kwin-components/build/install_manifest.txt" aeroshell-kwin-components_install_manifest.txt
+
+# The native KWin blur and the Aero Glass Blur effect both try to blur the
+# decoration. Keeping both enabled makes translucent titlebars flicker.
+if [[ -x "$CUR_DIR/scripts/fix_blur_conflict.sh" ]]; then
+    "$CUR_DIR/scripts/fix_blur_conflict.sh" || warn "Nao foi possivel ajustar o conflito entre os efeitos de blur."
+fi
 
 clone_or_update https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git aeroshell-sddm-kcm master
 build_install_cmake "$CUR_DIR/repos/aeroshell-sddm-kcm" "$CUR_DIR/repos/aeroshell-sddm-kcm/build"
