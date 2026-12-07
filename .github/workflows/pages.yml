@@ -25,7 +25,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - run: node --check docs/assets/aero.js && python3 docs/tests/validate_site.py
+      - run: node --check docs/assets/aero.js && node --check docs/assets/desktop.js && python3 docs/tests/validate_site.py
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
@@ -38,6 +38,7 @@ jobs:
       - name: Validate static site
         run: |
           node --check docs/assets/aero.js
+          node --check docs/assets/desktop.js
           python3 -c "import xml.etree.ElementTree as E; E.parse('docs/sitemap.xml'); E.parse('docs/assets/orb.svg'); E.parse('docs/assets/landscape.svg')"
           test -s docs/index.html && test -s docs/nostalgia.html && test -s docs/assets/screenshots/desktop.png
       - uses: actions/configure-pages@v5
