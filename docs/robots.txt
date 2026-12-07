@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vitormartinsalves.github.io/Two-Clicks-AeroThemePlasma/sitemap.xml
