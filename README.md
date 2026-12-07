@@ -22,7 +22,7 @@ This repository exists to make the setup closer to "two clicks":
 
 - install common dependencies automatically on Arch/CachyOS when possible
 - re-run scripts on the host when the terminal is inside a Flatpak sandbox
-- build and install the main components with clearer error messages
+- download and install precompiled components by default; source builds are opt-in
 - generate installation manifests to make uninstall/debug easier
 - automate optional terminal tweaks to look closer to the Windows 7 Command Prompt
 - create a `winfetch` wrapper based on `fastfetch --logo "Windows 7"`
@@ -41,8 +41,8 @@ This repository exists to make the setup closer to "two clicks":
 - supports `--skip-deps` to skip dependency installation
 - supports `--no-host-spawn` to prevent re-execution outside the sandbox
 - supports `--skip-x11`, preserving the upstream option
-- clones or updates helper repositories in `repos/`
-- builds and installs components through a shared CMake helper
+- clones or updates helper repositories in `repos/` only with `--build-from-source`
+- uses a shared CMake helper for source builds and CI; installs binary releases by default
 - copies manifests to `manifest/`
 - applies a small local patch to KWin component CMakeLists files to remove `add_definitions(${Qt6Widgets_DEFINITIONS})` when needed
 - updates the MIME database in `/usr/share/mime`
@@ -79,10 +79,18 @@ If you want to use Geckium together with AeroThemePlasma, install it separately 
 
 ## How to use this version
 
-Full installation:
+**Fast binary installation (Arch/CachyOS x86_64, Plasma 6.8):**
 
 ```bash
 bash install.sh
+```
+
+The installer downloads the latest [GitHub Release](https://github.com/VitorMartinsAlves/Two-Clicks-AeroThemePlasma/releases), verifies SHA-256, checks KDE/Qt ABI versions and installs runtime dependencies only. No compiler, CMake or Ninja is needed. If the release is missing or incompatible, it stops without compiling. CachyOS requires compatible upstream versions; different package revisions are allowed but binary compatibility is not guaranteed. The existing system library replacement behavior still applies; back up your system and follow the uninstall instructions to restore distro packages.
+
+For developers or unsupported distributions, explicitly request a source build:
+
+```bash
+bash install.sh --build-from-source
 ```
 
 Without automatic dependency installation:
@@ -145,7 +153,7 @@ Este repo existe para deixar o setup mais proximo de "dois cliques":
 
 - instalar dependencias comuns automaticamente em Arch/CachyOS quando possivel
 - reexecutar scripts no host quando o terminal estiver dentro de sandbox Flatpak
-- compilar e instalar os componentes principais com mensagens de erro mais claras
+- baixar e instalar componentes pre-compilados por padrao; compilacao local opcional
 - gerar manifestos de instalacao para facilitar uninstall/debug
 - automatizar ajustes opcionais do terminal para ficar mais parecido com o Command Prompt do Windows 7
 - criar um wrapper `winfetch` baseado em `fastfetch --logo "Windows 7"`
@@ -164,8 +172,8 @@ O [install.sh](./install.sh) foi reescrito para ser mais defensivo e automatizad
 - aceita `--skip-deps` para pular dependencias
 - aceita `--no-host-spawn` para impedir reexecucao fora do sandbox
 - aceita `--skip-x11`, preservando a opcao upstream
-- clona ou atualiza os repositorios auxiliares em `repos/`
-- compila e instala componentes com uma funcao comum de CMake
+- clona ou atualiza os repositorios auxiliares em `repos/` apenas com `--build-from-source`
+- usa uma funcao comum de CMake no CI e no modo fonte; instala releases binarios por padrao
 - copia manifestos para `manifest/`
 - aplica um pequeno patch local nos CMakeLists dos componentes KWin para remover `add_definitions(${Qt6Widgets_DEFINITIONS})` quando necessario
 - atualiza o banco MIME em `/usr/share/mime`
@@ -202,10 +210,18 @@ Se voce quiser usar Geckium junto com AeroThemePlasma, instale separadamente seg
 
 ## Como usar esta versao
 
-Instalacao completa:
+**Instalacao binaria rapida (Arch/CachyOS x86_64, Plasma 6.8):**
 
 ```bash
 bash install.sh
+```
+
+O instalador baixa a ultima [release do GitHub](https://github.com/VitorMartinsAlves/Two-Clicks-AeroThemePlasma/releases), verifica SHA-256, confere as versoes ABI do KDE/Qt e instala apenas dependencias de execucao. Nao precisa de compilador, CMake ou Ninja. Se nao houver release compativel, encerra sem compilar. No CachyOS, as versoes upstream devem corresponder; revisoes diferentes de pacotes sao aceitas, mas nao garantem compatibilidade binaria. A substituicao de bibliotecas do sistema continua existindo; faca backup e siga as instrucoes de desinstalacao para restaurar os pacotes da distro.
+
+Para desenvolvedores ou distros sem binarios, a compilacao precisa ser solicitada explicitamente:
+
+```bash
+bash install.sh --build-from-source
 ```
 
 Sem instalar dependencias automaticamente:

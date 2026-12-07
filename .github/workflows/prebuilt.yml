@@ -1,0 +1,59 @@
+name: Prebuilt Arch packages
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '35 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prebuilt-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build all components in Arch Linux
+        run: |
+          mkdir -p dist
+          docker run --rm -v "$PWD:/src:ro" -v "$PWD/dist:/out" \
+            archlinux:base-devel bash /src/scripts/build-prebuilt.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atp-arch-x86_64
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: atp-arch-x86_64
+          path: dist
+      - name: Publish immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd dist
+          sha256sum -c atp-arch-x86_64.sha256
+          tag="prebuilt-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" --target "$GITHUB_SHA" --latest \
+            --title "Prebuilt Arch x86_64 ($GITHUB_RUN_ID)" \
+            --notes "Built for Plasma 6.8. See the ABI and runtime package lists. Corresponding source snapshots are attached. No local compilation required." \
+            atp-arch-x86_64.tar.gz atp-arch-x86_64.abi atp-arch-x86_64.runtime \
+            atp-arch-x86_64.sha256 atp-arch-x86_64-sources.tar.gz
