@@ -14,12 +14,24 @@ ATP_FILE="$SYSROOT/usr/share/aerothemeplasma/theme-file.dat"
 PACKAGE_FILE="$SYSROOT/usr/lib/test/libplasma.so"
 printf 'theme payload\n' > "$ATP_FILE"
 printf 'package payload\n' > "$PACKAGE_FILE"
+mkdir -p "$SYSROOT/etc/fonts/conf.d" "$SYSROOT/etc/xdg/autostart" \
+    "$SYSROOT/etc/systemd/user/plasma-polkit-agent.service.d"
+FONT_LINK="$SYSROOT/etc/fonts/conf.d/95-segoeui-hinting.conf"
+UAC_FILE="$SYSROOT/etc/xdg/autostart/uac-polkit-agent.desktop"
+SERVICE_FILE="$SYSROOT/etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf"
+UNRELATED_FILE="$SYSROOT/etc/fonts/conf.d/99-unrelated.conf"
+ln -s /usr/share/fontconfig/conf.avail/95-segoeui-hinting.conf "$FONT_LINK"
+touch "$UAC_FILE" "$SERVICE_FILE" "$UNRELATED_FILE"
 
 cat > "$REPO/manifest/test_install_manifest.txt" <<EOF
 /usr/share/aerothemeplasma/theme-file.dat
 /usr/lib/test/libplasma.so
 /usr/share/aerothemeplasma/theme-file.dat
 /etc/outside-the-allowed-root
+/etc/fonts/conf.d/95-segoeui-hinting.conf
+/etc/xdg/autostart/uac-polkit-agent.desktop
+/etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf
+/etc/fonts/conf.d/99-unrelated.conf
 /usr/../etc/passwd
 EOF
 cat > "$REPO/repos/libplasma/build/install_manifest.txt" <<EOF
@@ -33,6 +45,8 @@ ATP_UNINSTALL_TEST_ROOT="$SYSROOT" \
 ATP_UNINSTALL_TEST_OWNED="$TMP/package-owned.txt" \
     bash "$REPO/uninstall.sh" --yes
 
+[[ ! -L "$FONT_LINK" && ! -e "$UAC_FILE" && ! -e "$SERVICE_FILE" ]] || { echo "FAIL: upstream configuration was not removed"; exit 1; }
+[[ -f "$UNRELATED_FILE" ]] || { echo "FAIL: unrelated config was removed"; exit 1; }
 [[ ! -e "$ATP_FILE" ]] || { echo "FAIL: unowned ATP file was not removed"; exit 1; }
 [[ -e "$PACKAGE_FILE" ]] || { echo "FAIL: package-owned file was removed"; exit 1; }
 [[ ! -f "$REPO/manifest/test_install_manifest.txt" ]] || { echo "FAIL: consumed manifest remained active"; exit 1; }

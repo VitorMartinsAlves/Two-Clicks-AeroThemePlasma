@@ -9,7 +9,12 @@ def allowed(path):
     return (
         path.startswith("/usr/")
         or path.startswith("/etc/xdg/aerothemeplasma/")
-        or path == "/etc/xdg/autostart/x-atpootb.desktop"
+        or path in {
+            "/etc/xdg/autostart/x-atpootb.desktop",
+            "/etc/xdg/autostart/uac-polkit-agent.desktop",
+            "/etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf",
+            "/etc/fonts/conf.d/95-segoeui-hinting.conf",
+        }
     )
 
 

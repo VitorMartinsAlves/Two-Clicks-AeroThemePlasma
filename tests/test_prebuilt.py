@@ -41,6 +41,25 @@ class PrebuiltPayloadTests(unittest.TestCase):
              "/usr/lib/libPlasma.so", "/usr/lib/libPlasma.so.6"],
         )
 
+    def test_upstream_workspace_and_polkit(self):
+        entries = [
+            ("usr/share/fontconfig/conf.avail/95-segoeui-hinting.conf", None, 0o644),
+            ("etc/fonts/conf.d/95-segoeui-hinting.conf",
+             "../../../usr/share/fontconfig/conf.avail/95-segoeui-hinting.conf", 0o777),
+            ("etc/xdg/autostart/uac-polkit-agent.desktop", None, 0o644),
+            ("etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf", None, 0o644),
+        ]
+        self.assertEqual(self.check_entries(entries), sorted("/" + e[0] for e in entries))
+
+    def test_reject_unrelated_etc_entries(self):
+        for path in (
+            "etc/fonts/conf.d/99-unrelated.conf",
+            "etc/xdg/autostart/unrelated.desktop",
+            "etc/systemd/user/plasma-polkit-agent.service.d/unrelated.conf",
+        ):
+            with self.subTest(path=path), self.assertRaises(ValueError):
+                self.check_entries([(path, None, 0o644)])
+
     def test_reject_unsafe_paths(self):
         for name in ("/usr/bin/x", "usr/../etc/passwd", "etc/passwd", "home/user/x"):
             with self.subTest(name=name), self.assertRaises(ValueError):
