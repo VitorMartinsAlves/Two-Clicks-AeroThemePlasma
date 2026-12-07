@@ -44,6 +44,6 @@ for name,p in pages.items():
         assert target.exists(), (name,link)
         if u.fragment and path in pages:
             assert unquote(u.fragment) in pages[path].ids, (name,link)
-for name in ("sitemap.xml","assets/orb.svg","assets/landscape.svg"): ET.parse(ROOT/name)
+for name in ("sitemap.xml","assets/orb.svg","assets/landscape.svg","assets/win7-wallpaper.svg"): ET.parse(ROOT/name)
 assert pages["nostalgia.html"].references==pages["nostalgia-pt-br.html"].references
 print("Validated",len(pages),"pages and",pages["nostalgia.html"].references,"references per locale.")
