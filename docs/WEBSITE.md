@@ -15,3 +15,7 @@ Run locally: `python3 -m http.server 8000 --directory docs`.
 ## Desktop redesign
 
 Inspired by [WebWin7](https://github.com/goph-R/WebWin7) by Gábor László (MIT), reference commit `9b7d3404de8fec2e022871a873bca7bda3910992`. Uses the same vendored [7.css](https://github.com/khang-nd/7.css) v0.21.0, with MIT notices in `assets/licenses/`. The multi-window manager is a new implementation inspired by WebWin7. Original wallpaper and app icon artwork; the existing AeroThemePlasma SevenStart orb sprite is reused. No third-party photo was copied. The static pages preserve search indexability and the full nostalgia catalogue.
+
+## Windows 7 icon set
+
+The site now uses selected ICO assets from the [Visnalize icon collection](https://github.com/Visnalize/win7-icons), hosted locally to avoid external runtime dependencies. See [source and rights information](assets/win7-icons/CREDITS.md). The calculator has no exact matching icon in the source set, so its original SVG remains. Category icons in the nostalgia archive are not necessarily the individual app logos.

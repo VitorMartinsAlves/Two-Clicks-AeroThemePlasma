@@ -47,3 +47,17 @@ for name,p in pages.items():
 for name in ("sitemap.xml","assets/orb.svg","assets/landscape.svg","assets/win7-wallpaper.svg"): ET.parse(ROOT/name)
 assert pages["nostalgia.html"].references==pages["nostalgia-pt-br.html"].references
 print("Validated",len(pages),"pages and",pages["nostalgia.html"].references,"references per locale.")
+
+import struct
+icons=list((ROOT/"assets/win7-icons").glob("*.ico"))
+assert len(icons)>=15
+for icon in icons:
+    data=icon.read_bytes()
+    assert len(data)>=6, icon
+    reserved, kind, count=struct.unpack_from("<HHH",data)
+    assert reserved==0 and kind==1 and count>0, icon
+    assert len(data)>=6+16*count, icon
+    for i in range(count):
+        size,offset=struct.unpack_from("<II",data,6+16*i+8)
+        assert size>0 and offset>=6+16*count and offset+size<=len(data), icon
+print("Validated",len(icons),"Windows icon files.")
