@@ -5,7 +5,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "==> Bash syntax checks"
-for script in install.sh uninstall.sh migration-uninstall.sh scripts/setup_terminal.sh scripts/install_manifest.sh scripts/installer_lock.sh scripts/prebuilt.sh scripts/build-prebuilt.sh tests/test_install_manifest.sh tests/test_installer_lock.sh tests/test_uninstall.sh tests/run.sh; do
+for script in install.sh uninstall.sh migration-uninstall.sh scripts/setup_terminal.sh scripts/install_manifest.sh scripts/installer_lock.sh scripts/prebuilt.sh scripts/build-prebuilt.sh scripts/fix-prebuilt-rpath.sh tests/test_prebuilt_rpath.sh tests/test_install_manifest.sh tests/test_installer_lock.sh tests/test_uninstall.sh tests/run.sh; do
     bash -n "$script"
 done
 
@@ -17,6 +17,9 @@ bash tests/test_install_manifest.sh
 
 echo "==> Installer concurrency lock tests"
 bash tests/test_installer_lock.sh
+
+echo "==> SMOD private library resolution test"
+bash tests/test_prebuilt_rpath.sh
 
 echo "==> Installer/uninstaller integration test"
 bash tests/test_uninstall.sh

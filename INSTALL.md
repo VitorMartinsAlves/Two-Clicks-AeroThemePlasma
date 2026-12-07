@@ -403,3 +403,7 @@ kpackagetool6 -t "KWin/WindowSwitcher" -r "thumbnail_seven"
 
 - To undo the font rendering modifications, delete the ~/.config/fontconfig/fonts.conf file provided by the previous versions of ATP.
 - Remove the line QML_DISABLE_DISTANCEFIELD=1 from /etc/environment
+
+### SMOD Glow binary compatibility
+
+The prebuilt pipeline adds a relocatable `$ORIGIN` RUNPATH to `smodglow.so` so it resolves the SMOD decoration plugin from its actual KDE plugin directory. It preserves the existing RUNPATH and verifies the resolved file before packaging. This does not change global linker configuration or require `patchelf` on the user's machine. The release still fails if any ELF dependency is unresolved.

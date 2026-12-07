@@ -24,10 +24,10 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Install ShellCheck
+      - name: Install test dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --yes shellcheck
+          sudo apt-get install --yes shellcheck patchelf gcc
 
       - name: Run Stage 1 tests
         run: bash tests/run.sh

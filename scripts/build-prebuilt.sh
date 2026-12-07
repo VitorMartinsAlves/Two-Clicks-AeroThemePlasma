@@ -6,7 +6,7 @@ set -Eeuo pipefail
 
 pacman-key --init
 pacman -Syu --noconfirm --needed \
-    base-devel sudo git cmake ninja pkgconf python curl unzip binutils \
+    base-devel sudo git cmake ninja pkgconf python curl unzip binutils patchelf \
     kf6 qt6-base qt6-declarative qt6-tools qt6-shadertools qt6-virtualkeyboard \
     qt6-multimedia qt6-5compat qt6-svg qt6-wayland \
     plasma-wayland-protocols wayland-protocols vulkan-headers libepoxy \
@@ -28,6 +28,9 @@ chown -R builder:builder /build
 cd /build/source
 runuser -u builder -- env ATP_CI_BUILD=1 ATP_JOBS=2 \
     bash ./install.sh --build-from-source --skip-deps --yes
+
+# Repair the upstream private plugin dependency before archiving or checking ELF libraries.
+bash scripts/fix-prebuilt-rpath.sh /
 
 asset=atp-arch-x86_64
 # Capture the final installed files from all nine CMake manifests.
