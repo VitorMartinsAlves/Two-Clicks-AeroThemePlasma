@@ -1,0 +1,43 @@
+name: Check upstream AeroThemePlasma
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compare original Plasma 6.8 with fork
+        shell: bash
+        run: |
+          set -euo pipefail
+          mirror=https://github.com/aeroshell-desktop/aerothemeplasma.git
+          canonical=https://gitgud.io/aeroshell/atp/aerothemeplasma.git
+          ref=refs/heads/Plasma/6.8
+          git fetch --no-tags "$mirror" "$ref:refs/remotes/upstream/plasma-6.8"
+          mirror_sha=$(git rev-parse refs/remotes/upstream/plasma-6.8)
+          {
+            echo '## AeroThemePlasma upstream check'
+            echo "Mirror HEAD: $mirror_sha"
+            echo
+            echo 'Commits absent from fork:'
+            echo '~~~'
+            git log --oneline HEAD..refs/remotes/upstream/plasma-6.8
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if canonical_sha=$(timeout 45 git ls-remote --exit-code "$canonical" "$ref" | awk '{print $1}'); then
+            echo "Canonical HEAD: $canonical_sha" >> "$GITHUB_STEP_SUMMARY"
+            if [[ "$canonical_sha" != "$mirror_sha" ]]; then
+              echo '::warning::Canonical GitGud HEAD differs from GitHub mirror; review canonical changes.'
+            fi
+          else
+            echo '::warning::Canonical GitGud unavailable; only mirror verified.'
+          fi
+          if ! git merge-base --is-ancestor "$mirror_sha" HEAD; then
+            echo '::warning::Upstream changes available. Review before merging.'
+          fi

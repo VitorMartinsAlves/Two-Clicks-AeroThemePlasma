@@ -201,7 +201,7 @@ The snapshots are stored with restricted permissions:
 - User settings: `$XDG_CONFIG_HOME/aerothemeplasma/rollback/user.json` (normally `~/.config/aerothemeplasma/rollback/user.json`).
 - System and SDDM settings: `/var/lib/aerothemeplasma/rollback/system.json` (root-owned).
 
-The CMake `install_manifest.txt` files are then checked against the package databases available on the system (`pacman`, `dpkg`, `rpm` and/or `apk`). Files owned by an installed distribution package are preserved. Paths outside `/usr` and the explicitly allowed AeroThemePlasma configuration paths, paths containing traversal components, and duplicate manifest entries are ignored. If no supported package database is available, the uninstaller stops instead of guessing which files are safe to remove.
+The CMake `install_manifest.txt` files are then checked against the package databases available on the system (`pacman`, `dpkg`, `rpm` and/or `apk`). Files owned by an installed distribution package are preserved. Paths outside `/usr` and the explicitly allowed AeroThemePlasma configuration paths (ATP XDG settings, the UAC agent autostart and systemd override, and the Segoe UI fontconfig link), paths containing traversal components, and duplicate manifest entries are ignored. If no supported package database is available, the uninstaller stops instead of guessing which files are safe to remove.
 
 After a successful removal, consumed manifests are moved to `manifest/consumed/`. This prevents a later uninstall run from reusing stale paths and deleting files restored by the distribution package.
 

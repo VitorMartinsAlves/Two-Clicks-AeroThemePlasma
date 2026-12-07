@@ -114,7 +114,10 @@ add_manifest() {
         [[ -n "$path" ]] || continue
 
         case "$path" in
-            /usr/*|/etc/xdg/aerothemeplasma/*|/etc/xdg/autostart/x-atpootb.desktop) ;;
+            /usr/*|/etc/xdg/aerothemeplasma/*|/etc/xdg/autostart/x-atpootb.desktop|\
+            /etc/xdg/autostart/uac-polkit-agent.desktop|\
+            /etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf|\
+            /etc/fonts/conf.d/95-segoeui-hinting.conf) ;;
             *)
                 warn "Ignorando caminho fora dos diretorios permitidos no manifesto: $path"
                 continue

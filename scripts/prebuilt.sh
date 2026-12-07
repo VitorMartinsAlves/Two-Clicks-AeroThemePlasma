@@ -30,7 +30,7 @@ install_prebuilt() (
         curl --fail --silent --show-error --location --retry 3 \
             --proto '=https' --proto-redir '=https' \
             "$release/$package" -o "$package" \
-            || die "Release binaria indisponivel. Consulte GitHub Releases; nenhuma compilacao sera iniciada."
+            || die "Release binaria indisponivel. Confira https://github.com/VitorMartinsAlves/Two-Clicks-AeroThemePlasma/actions/workflows/prebuilt.yml e GitHub Releases; nenhuma compilacao sera iniciada."
     done
     sha256sum --check --strict "$asset.sha256" || die "Falha na verificacao SHA-256."
     [[ -s "$asset.abi" && -s "$asset.runtime" ]] || die "Metadados binarios vazios."
