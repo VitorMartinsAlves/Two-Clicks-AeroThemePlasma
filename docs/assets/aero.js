@@ -7,7 +7,7 @@ let current=0;
 const shots=$$("[data-shot]");
 function gallery(n){if(!shots.length)return;current=(n+shots.length)%shots.length;const el=shots[current],caption=el.dataset[lang==="pt"?"captionPt":"captionEn"];$("#gallery-img").src=el.dataset.image;$("#gallery-img").alt=caption;$("#gallery-caption").textContent=caption;$("#gallery-counter").textContent=(current+1)+" / "+shots.length;shots.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)))}
 function setLanguage(){document.documentElement.lang=lang==="pt"?"pt-BR":"en";$$("[data-en][data-pt]").forEach(el=>{el.textContent=el.dataset[lang]});$$("[data-lang]").forEach(b=>{b.textContent=lang==="pt"?"EN":"PT-BR";b.setAttribute("aria-label",lang==="pt"?"Switch to English":"Mudar para português")});storage.set("atp-lang",lang);gallery(current);clock();filter()}
-$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{const next=new URL(b.href,location.href);next.search=location.search;next.hash=location.hash;b.href=next.href}));
+$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{const next=new URL(b.href,location.href);next.search=location.search;next.hash=location.hash;b.href=next.href}));
 const start=$("#start-menu"),toggle=$("#start-toggle");
 function openStart(open){if(!start||!toggle)return;start.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)$("#start-search")?.focus()}
 toggle?.addEventListener("click",()=>openStart(start.hidden));
