@@ -3,8 +3,16 @@ name: Prebuilt Arch packages
 on:
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/workflows/pages.yml'
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - 'README.md'
+      - '.github/workflows/pages.yml'
   schedule:
     - cron: '35 4 * * *'
   workflow_dispatch:
@@ -14,7 +22,7 @@ permissions:
 
 concurrency:
   group: prebuilt-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
