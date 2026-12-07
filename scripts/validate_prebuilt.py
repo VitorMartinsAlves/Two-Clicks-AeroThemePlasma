@@ -15,7 +15,6 @@ def allowed(path):
 
 def validate(archive):
     paths = set()
-    links = set()
     with tarfile.open(archive, "r:gz") as tar:
         for member in tar:
             name = member.name
@@ -37,7 +36,6 @@ def validate(archive):
                 )
                 if not allowed(target):
                     raise ValueError(f"Unsafe symlink: {name!r} -> {member.linkname!r}")
-                links.add(path)
     if not paths:
         raise ValueError("Empty release payload")
     for path in paths:

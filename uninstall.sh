@@ -78,7 +78,7 @@ else
     fi
 fi
 
-# Every path is still validated as an absolute /usr path from CMake. In tests,
+# Every path is validated as an absolute /usr or specific ATP config path. In tests,
 # only the filesystem root is redirected; production always uses the real path.
 BUILD_DIRS=(
     "repos/libplasma/build"
@@ -114,9 +114,9 @@ add_manifest() {
         [[ -n "$path" ]] || continue
 
         case "$path" in
-            /usr/*) ;;
+            /usr/*|/etc/xdg/aerothemeplasma/*|/etc/xdg/autostart/x-atpootb.desktop) ;;
             *)
-                warn "Ignorando caminho fora de /usr no manifesto: $path"
+                warn "Ignorando caminho fora dos diretorios permitidos no manifesto: $path"
                 continue
                 ;;
         esac
@@ -293,4 +293,4 @@ fi
 archive_manifests
 
 log "Desinstalacao concluida."
-printf 'Arquivos pertencentes a pacotes da distribuicao foram preservados. Reinstale libplasma se a versao compilada do projeto o substituiu.\n'
+printf 'Arquivos pertencentes a pacotes da distribuicao foram preservados. Reinstale libplasma e polkit-kde-agent se foram substituidos pelo projeto.\n'

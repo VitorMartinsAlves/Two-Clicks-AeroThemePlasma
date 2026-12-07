@@ -125,7 +125,7 @@ It's highly recommended to use git for downloading AeroThemePlasma as updating b
 Run the following script:
 
 ```sh
-$ bash install.sh [--skip-x11] # --skip-x11 to skip building X11 components
+$ bash install.sh --build-from-source [--skip-x11] # explicitly build from source
 
 Only one source installation can run per user at a time. The installer acquires a non-blocking lock automatically; a second invocation exits instead of sharing the same build directories or writing manifests concurrently. The lock is released when the installer process exits.
 ``` 
@@ -133,10 +133,16 @@ Only one source installation can run per user at a time. The installer acquires 
 **NOTE:** The `--ninja` argument has been replaced for `CMAKE_GENERATOR`. Set `CMAKE_GENERATOR=Ninja` before running the script if you wish to use Ninja instead. Like so:
 
 ```sh
-$ CMAKE_GENERATOR=Ninja bash install.sh # pass any other arguments after this
+$ CMAKE_GENERATOR=Ninja bash install.sh --build-from-source # pass any other arguments after this
 ```
 
-This will clone every repository needed for AeroThemePlasma and build everything from source.
+This explicit source mode will clone every repository needed for AeroThemePlasma and build everything from source.
+
+### Fast prebuilt installation (Arch/CachyOS x86_64)
+
+Run `bash install.sh` instead of the source build above. GitHub Actions builds all nine projects in an Arch Linux container and publishes a release with the payload, runtime package list, ABI versions, SHA-256 checksums and corresponding source snapshots. The installer checks the archive and shared libraries before writing theme files. It never falls back to compilation automatically. If the current Plasma/KWin/Qt versions do not match, wait for a compatible build or use the explicit source mode. Do not perform partial system upgrades.
+
+Keep the checkout and its `manifest/` directory for uninstall. This distribution still replaces system files such as libplasma and the Polkit agent; after uninstalling, reinstall the original distribution packages (on Arch: `sudo pacman -S libplasma polkit-kde-agent`). Back up your system first. A full graphical session test is not covered by CI.
 
 You can also run the install script like this:
 
@@ -158,7 +164,7 @@ Make sure to not accidentally delete any other already existing stuff inside the
 The script relies on `LIBEXEC_DIR` and `UAC_LIBEXEC_DIR` in order to determine the location of `/usr/$LIBEXEC_DIR/plasma-dbus-run-session-if-needed` and `/usr/$UAC_LIBEXEC_DIR/polkit-kde-authentication-agent-1` respectively. By default, both are set to `lib`. If you're installing ATP on a distribution where this is different, such as Fedora, these values need to be set to the appropriate values for your specific distribution. For example, on Fedora, `LIBEXEC_DIR` should be `libexec`, and `UAC_LIBEXEC_DIR` should be `libexec/kf6`:
 
 ```bash
-$ LIBEXEC_DIR=libexec UAC_LIBEXEC_DIR=libexec/kf6 bash install.sh --ninja
+$ LIBEXEC_DIR=libexec UAC_LIBEXEC_DIR=libexec/kf6 bash install.sh --build-from-source
 ```
 
 Additionally, for distros that don't ship the X11 version of KWin, pass the argument `--skip-x11` to the install script in order to avoid building components that depend on X11. 
@@ -176,7 +182,7 @@ $ cd /path/to/aerothemeplasma
 $ git pull
 ```
 
-Re-run the install script as described in [Getting started](#started). The script will automatically pull changes for all cloned repositories and rebuild them. In case something needs to be rebuilt completely, simply delete the repository folder causing the build error, and re-run the install script.
+Re-run the install script to download the latest compatible binaries. In explicit source mode, the script will pull changes for all cloned repositories and rebuild them. In case something needs to be rebuilt completely, simply delete the repository folder causing the build error, and re-run the install script.
 
 When doing a full system upgrade, KWin effects and `libplasma` modifications tend to stop working. Re-running the install script after a full system upgrade is required for them to work again (assuming no breaking upstream changes happen).
 
@@ -195,7 +201,7 @@ The snapshots are stored with restricted permissions:
 - User settings: `$XDG_CONFIG_HOME/aerothemeplasma/rollback/user.json` (normally `~/.config/aerothemeplasma/rollback/user.json`).
 - System and SDDM settings: `/var/lib/aerothemeplasma/rollback/system.json` (root-owned).
 
-The CMake `install_manifest.txt` files are then checked against the package databases available on the system (`pacman`, `dpkg`, `rpm` and/or `apk`). Files owned by an installed distribution package are preserved. Paths outside `/usr`, paths containing traversal components, and duplicate manifest entries are ignored. If no supported package database is available, the uninstaller stops instead of guessing which files are safe to remove.
+The CMake `install_manifest.txt` files are then checked against the package databases available on the system (`pacman`, `dpkg`, `rpm` and/or `apk`). Files owned by an installed distribution package are preserved. Paths outside `/usr` and the explicitly allowed AeroThemePlasma configuration paths, paths containing traversal components, and duplicate manifest entries are ignored. If no supported package database is available, the uninstaller stops instead of guessing which files are safe to remove.
 
 After a successful removal, consumed manifests are moved to `manifest/consumed/`. This prevents a later uninstall run from reusing stale paths and deleting files restored by the distribution package.
 

@@ -18,7 +18,7 @@ install_prebuilt() (
     if [[ -n "${ATP_BRANCH:-}${LIBEXEC_DIR:-}${UAC_LIBEXEC_DIR:-}" ]]; then
         die "ATP_BRANCH, LIBEXEC_DIR e UAC_LIBEXEC_DIR personalizados exigem --build-from-source."
     fi
-    for package in curl sha256sum tar python3 ldd; do
+    for package in curl sha256sum tar python3 ldd od tr; do
         ensure_command "$package"
     done
 

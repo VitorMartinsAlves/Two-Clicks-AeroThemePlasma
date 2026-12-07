@@ -86,7 +86,7 @@ while IFS= read -r path; do
     done < <(awk '$2=="=>" && $3 ~ /^\// {print $3} $1 ~ /^\// {print $1}' <<<"$output")
 done < /tmp/atp-manifest
 sort -u /tmp/atp-runtime > "/out/$asset.runtime"
-pacman -Q < /dev/null > /tmp/atp-packages
+pacman -Q > /tmp/atp-packages
 pacman -Qgq kf6 | sort -u > /tmp/atp-kf6
 # Exact upstream versions for KDE/Qt and other private ABI-sensitive packages.
 while IFS= read -r package; do
