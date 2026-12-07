@@ -1,0 +1,117 @@
+/* WebWin7-inspired desktop shell; authentic window controls from 7.css. */
+:root{--task-height:42px}
+body{background:#1169b5}
+.desktop-bg{background-image:url("win7-wallpaper.svg");z-index:-1}
+body[data-wall="default"] .desktop-bg{background-image:url("landscape.svg")}
+.app-icon{width:48px;height:48px;flex:none;filter:drop-shadow(0 1px 2px #18395466)}
+.desktop-window .title-bar{min-height:30px;align-items:flex-start;padding:0 6px 4px;gap:10px}
+.desktop-window .title-bar-text{display:flex;align-items:center;gap:6px;padding-top:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:12px "Segoe UI",Tahoma,sans-serif}
+.title-bar-text .app-icon{width:16px;height:16px}
+.desktop-window .title-bar-controls{flex:none;margin-left:auto}
+.desktop-window .window-body{font:13px/1.45 "Segoe UI",Tahoma,Arial,sans-serif;color:#222;background:#f4f4f4;padding:12px}
+.desktop-window h2{font-size:19px;color:#174a78;font-weight:400;letter-spacing:0}
+.desktop-window h3{font-size:13px;color:#1e4670}
+.desktop-window p{line-height:1.45}
+.desktop-window .feature-grid{gap:8px}
+.desktop-window .feature{background:#fff;border-radius:0;padding:10px}
+.desktop-window .section-heading{margin-bottom:10px}
+.desktop-window .pill,.desktop-window .compat span{border-radius:2px}
+.desktop-window .glass-btn,.desktop-window .primary{border-radius:3px;font-size:12px;padding:5px 10px}
+.desktop-window .primary{background:linear-gradient(#f4fcff 45%,#cbe9fa 46%,#a4d8f5);border-color:#6599b8;color:#153c5a}
+.desktop-window .notice,.desktop-window .requirements{border-radius:2px}
+.desktop-window .welcome-classic{background:#fff}
+.welcome-banner{display:flex;align-items:center;gap:17px;padding:20px 16px;background:linear-gradient(115deg,#ebf8ff,#c8e9f8 70%,#e8f9ed);border-bottom:1px solid #b8d3e1}
+.welcome-banner .app-icon{width:66px;height:66px}
+.welcome-banner h1{font-size:clamp(20px,3vw,27px);font-weight:400;color:#175084;letter-spacing:-.025em;line-height:1.15;margin:0 0 7px}
+.welcome-banner p{font-size:12px;color:#315570;margin:0}
+.welcome-details{padding:16px;display:grid;grid-template-columns:1fr .82fr;gap:18px}
+.welcome-details h2{font-size:20px}
+.welcome-links{display:grid;gap:4px;margin-top:12px}
+.welcome-links a{display:flex;align-items:center;gap:9px;padding:6px;border:1px solid transparent;border-radius:2px;color:#0065a8}
+.welcome-links a:hover{border-color:#abd5f0;background:linear-gradient(#f5fcff,#d8ecfa);text-decoration:none}
+.welcome-links .app-icon{width:38px;height:38px}
+.welcome-links strong{display:block;font-weight:600;font-size:13px}
+.welcome-links small{display:block;color:#526979;font-size:11px}
+.welcome-preview{align-self:center;text-align:center;font-size:11px}
+.welcome-preview img{width:100%;height:auto;border:4px solid #354451;border-radius:5px;box-shadow:0 3px 7px #123b5a55}
+.welcome-preview p{font-size:11px;color:#496375;margin-top:8px}
+.desktop-window .welcome-footer{margin-top:10px;font-size:11px}
+.desktop-watermark,#desktop-context,#snap-preview{display:none}
+body.wm-ready{height:100dvh;overflow:hidden;padding:0}
+.wm-ready .topbar,.wm-ready>.footer{display:none}
+.wm-ready .desktop-shell,.wm-ready .archive-shell{position:fixed;inset:0 0 var(--task-height);display:block;max-width:none;padding:0;margin:0;overflow:hidden}
+.wm-ready .main-column{display:contents}
+.wm-ready .desktop-icons{position:absolute;top:9px;left:9px;bottom:8px;display:flex;flex-flow:column wrap;align-content:flex-start;gap:3px;padding:0;max-width:196px;z-index:1;pointer-events:none}
+.wm-ready .desktop-icons a{width:86px;height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px;border:1px solid transparent;border-radius:3px;color:white;font:12px/1.05 "Segoe UI",Tahoma,sans-serif;text-shadow:0 1px 2px #000,0 1px 3px #19354a;pointer-events:auto;user-select:none;cursor:default}
+.wm-ready .desktop-icons a .app-icon{width:44px;height:44px;filter:drop-shadow(1px 2px 2px #102b5b88)}
+.wm-ready .desktop-icons a:hover,.wm-ready .desktop-icons a.selected{background:linear-gradient(#e8faff39,#8ac8f86e);border-color:#d0e8f5a8;box-shadow:inset 0 0 0 1px #fff3;text-decoration:none}
+.wm-ready .desktop-window{position:absolute;display:flex;flex-direction:column;min-width:0;max-width:none;margin:0;padding:0;overflow:visible;backdrop-filter:none;background:none;border:1px solid #36526d;border-radius:7px;box-shadow:1px 3px 11px 2px #06224070,inset 0 0 0 1px #fff9;isolation:isolate}
+.wm-ready .desktop-window:not(.active){filter:saturate(.65)}
+.wm-ready .desktop-window.active{box-shadow:1px 4px 16px 3px #09243e85,inset 0 0 0 1px #fff}
+.wm-ready .desktop-window>.title-bar{cursor:default;touch-action:none;user-select:none;flex:none}
+.wm-ready .desktop-window>.window-body{margin:0 6px 6px;min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;user-select:text;touch-action:auto}
+.wm-ready .desktop-window.wm-moving>.window-body{pointer-events:none}
+.wm-ready .desktop-window[hidden]{display:none!important}
+.wm-ready .desktop-window .wm-resize{position:absolute;z-index:5;touch-action:none}
+.wm-resize.n{top:-3px;left:8px;right:8px;height:7px;cursor:ns-resize}.wm-resize.s{bottom:-3px;left:8px;right:8px;height:7px;cursor:ns-resize}.wm-resize.e{right:-3px;top:8px;bottom:8px;width:7px;cursor:ew-resize}.wm-resize.w{left:-3px;top:8px;bottom:8px;width:7px;cursor:ew-resize}.wm-resize.nw,.wm-resize.ne,.wm-resize.sw,.wm-resize.se{height:11px;width:11px}.wm-resize.nw{top:-3px;left:-3px;cursor:nwse-resize}.wm-resize.ne{top:-3px;right:-3px;cursor:nesw-resize}.wm-resize.sw{bottom:-3px;left:-3px;cursor:nesw-resize}.wm-resize.se{bottom:-3px;right:-3px;cursor:nwse-resize}
+.wm-ready .desktop-window.wm-max .wm-resize{display:none}
+.wm-ready .desktop-window.wm-max,.wm-ready .desktop-window.wm-max:before,.wm-ready .desktop-window.wm-max:after{border-radius:0}
+.wm-ready .gadgets{position:absolute;right:13px;top:13px;width:132px;padding:0;display:flex;z-index:1}
+.wm-ready .gadget{background:linear-gradient(150deg,#e6faffd4,#b8d7ed6e);font-size:11px;border-radius:8px}
+.wm-ready .note-gadget{background:linear-gradient(#fffed2,#ffec91)}
+.wm-ready .analog{width:100px;height:100px}
+.wm-ready .desktop-watermark{display:block;position:fixed;bottom:55px;right:17px;color:#fff9;font:13px/1.5 "Segoe UI",Tahoma,sans-serif;text-align:right;text-shadow:0 1px 2px #15436b;pointer-events:none;z-index:0}
+.wm-ready .taskbar{height:var(--task-height);padding-left:4px;gap:4px;background:linear-gradient(#e2f4ff90 0%,#80b3d4c9 5%,#3c688bcf 48%,#183b5bdc 50%,#477e9bdc);z-index:10000}
+.wm-ready .task-icon{height:36px;width:50px;border-color:#c8e7f04d;min-width:0}
+.wm-ready .task-icon .ico{width:28px;height:28px}
+.wm-ready .taskbar>.task-icon{display:none}
+.wm-ready .running-apps{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;height:100%}
+.running-apps button{display:flex;align-items:center;gap:5px;min-width:54px;max-width:160px;height:36px;border:1px solid #c8e7f06e;border-radius:4px;background:linear-gradient(#e5f9ff25,#ffffff06 48%,#17364f40 50%,#b9e5f044);color:white;text-shadow:0 1px #1e3f58;box-shadow:inset 0 0 0 1px #fff2;padding:0 8px;white-space:nowrap;font:12px "Segoe UI",Tahoma,sans-serif}
+.running-apps button .app-icon{width:27px;height:27px;flex:none}
+.running-apps button span{overflow:hidden;text-overflow:ellipsis}
+.running-apps button.is-active{background:linear-gradient(#c3ebff7d,#81bee588 48%,#5484a6ac 50%,#c9f4ff72);box-shadow:inset 0 0 0 1px #fff8,0 0 5px #c7edff88;border-color:#d6efffaf}
+.running-apps button:hover{background:#bce6f56e}
+.start-orb{min-width:54px;min-height:42px;border:0;background:transparent!important;box-shadow:none!important;padding:0}
+.start-orb::before,.start-orb::after,.running-apps button::before,.running-apps button::after,#desktop-context button::before,#desktop-context button::after{display:none}
+.start-sprite{display:block;width:54px;height:54px;background:url("start-orb.png") 0 0/54px 162px no-repeat;transform:translateY(-5px);pointer-events:none}
+.start-orb:hover .start-sprite{background-position:0 -54px}
+.start-orb[aria-expanded=true] .start-sprite{background-position:0 -108px}
+.start-menu{bottom:var(--task-height);z-index:10001;width:405px;max-width:calc(100vw - 12px);background:linear-gradient(135deg,#d6edfff0,#81aac9ed 60%,#456f94f5);border:1px solid #294c66;border-radius:7px;box-shadow:2px 4px 12px #142e4fb8,inset 0 0 0 1px #fff}
+.start-head{color:#0c2f49}
+.start-grid a,.start-grid button{font-size:12px;border-radius:2px;padding:8px 6px}
+.start-extra{display:flex;gap:4px;flex-wrap:wrap;padding:5px;background:#e8f4fa9f;border-radius:2px}
+.start-extra a{display:flex;align-items:center;gap:4px;color:#173f5e;font-size:11px;padding:3px}
+.start-extra .app-icon{width:20px;height:20px}
+.start-foot button{min-width:45px}
+.wm-ready #desktop-context:not([hidden]){display:block;position:fixed;z-index:10002;min-width:188px;padding:3px;background:#f0f0f0;border:1px solid #969696;box-shadow:2px 3px 5px #0006;font:12px "Segoe UI",Tahoma,sans-serif}
+#desktop-context button,#desktop-context a{display:block;width:100%;background:none;border:1px solid transparent;padding:6px 9px;text-align:left;color:#222;box-shadow:none;font:inherit;text-decoration:none}
+#desktop-context button:hover,#desktop-context a:hover{border-color:#a4c9e2;background:#deeffc}
+#desktop-context hr{border:0;border-top:1px solid #d2d2d2;margin:3px}
+.wm-ready #snap-preview:not([hidden]){display:block;position:fixed;z-index:9998;border:1px solid #d8f6ff;background:#8ecdf34d;box-shadow:inset 0 0 0 2px #fff5;pointer-events:none}
+.wm-ready .archive-shell .desktop-window .window-body{background:white}
+.wm-ready .archive-shell .archive-hero{padding:12px;background:linear-gradient(#f5fbff,#e1f0fa)}
+.wm-ready .archive-shell .archive-hero h1{font-size:23px}
+.wm-ready .archive-shell .archive-hero .lead{font-size:13px}
+.wm-ready .archive-shell .disc-art{width:70px;height:70px}
+.wm-ready .archive-shell .disc-art .ico{width:34px;height:34px}
+.wm-ready .archive-tools{top:0;position:sticky}
+.wm-ready .archive-item{min-height:35px;padding:2px}
+.wm-ready .archive-item .ico{width:20px;height:20px}
+.wm-ready .archive-item a{font-size:12px}
+.wm-ready .favorite{min-width:24px;min-height:24px;box-shadow:none;padding:0}
+.wm-ready .file-grid{grid-template-columns:repeat(auto-fill,minmax(174px,1fr))}
+.wm-ready .archive-group h2{font-size:15px}
+.wm-ready #notepad .window-body{display:flex;flex-direction:column;padding:0}
+.legacy-menu{display:flex;gap:2px;background:#f0f0f0;border-bottom:1px solid #aaa;padding:2px}
+.legacy-menu button{background:none;border:1px solid transparent;box-shadow:none;padding:3px 7px;min-width:0;font-size:12px}
+.legacy-menu button:hover{border-color:#9ac7e7;background:#e2f1fb}
+#desktop-notepad{flex:1;resize:none;border:0;border-radius:0;min-height:100px;display:block;width:100%;padding:5px;font:13px Consolas,monospace;outline-offset:-2px;background:white;color:black}
+#note-status{min-height:20px;border-top:1px solid #ccc;padding:2px 6px;background:#eee;font-size:11px;color:#555}
+.calc-panel{padding:8px;background:linear-gradient(#ecf3fc,#d3e1f1)}
+#calc-display{display:block;text-align:right;font:26px Consolas,monospace;background:linear-gradient(#e4ecf4,#fff);border:1px solid #8e9eb2;border-radius:3px;padding:10px 8px;margin-bottom:10px;overflow-wrap:anywhere}
+.calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+.calc-keys button{min-width:0;height:31px;font-size:14px}
+.about-pane{padding:18px;text-align:center}
+.wm-ready .gadgets.is-hidden{display:none}
+@media(max-width:720px){.wm-ready .desktop-icons{max-width:80px;gap:1px;top:4px;left:4px}.wm-ready .desktop-icons a{width:73px;height:68px;font-size:10px}.wm-ready .desktop-icons a .app-icon{width:35px;height:35px}.wm-ready .gadgets{display:none}.wm-ready .desktop-window>.window-body{padding:9px}.wm-ready .welcome-details{grid-template-columns:1fr;padding:10px}.welcome-banner{padding:12px 9px;gap:10px}.welcome-banner .app-icon{width:45px;height:45px}.welcome-preview{max-width:270px}.wm-ready .taskbar{gap:2px}.running-apps button{min-width:36px;max-width:44px;padding:3px}.running-apps button span{display:none}.running-apps button .app-icon{width:25px;height:25px}.wm-ready .tray-clock{font-size:10px;min-width:54px;padding:0 3px}.wm-ready .tray.glass-btn{min-width:24px;padding:0 4px}.wm-ready .desktop-window .feature-grid,.wm-ready .install-layout{grid-template-columns:1fr}.wm-ready .archive-tools{position:static}.wm-ready .file-grid{grid-template-columns:1fr}.wm-ready .desktop-watermark{font-size:11px}.wm-ready .start-menu{bottom:42px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

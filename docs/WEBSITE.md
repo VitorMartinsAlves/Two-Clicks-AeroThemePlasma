@@ -11,3 +11,7 @@ In Settings → Pages → Build and deployment, choose **GitHub Actions** if Pag
 Separate static English and Brazilian Portuguese pages with hreflang alternates, canonical URLs, crawlable HTML content, meta descriptions, Open Graph, Twitter cards, JSON-LD, internal navigation, sitemap.xml, robots.txt and a 404 page are provided. Submit the sitemap to Google Search Console using a verified URL-prefix property; GitHub project sites cannot control the owner-domain root robots.txt, so the project-level robots file is supplementary. Indexing and ranking are not guaranteed. No Search Console verification token is included.
 
 Run locally: `python3 -m http.server 8000 --directory docs`.
+
+## Desktop redesign
+
+Inspired by [WebWin7](https://github.com/goph-R/WebWin7) by Gábor László (MIT), reference commit `9b7d3404de8fec2e022871a873bca7bda3910992`. Uses the same vendored [7.css](https://github.com/khang-nd/7.css) v0.21.0, with MIT notices in `assets/licenses/`. The multi-window manager is a new implementation inspired by WebWin7. Original wallpaper and app icon artwork; the existing AeroThemePlasma SevenStart orb sprite is reused. No third-party photo was copied. The static pages preserve search indexability and the full nostalgia catalogue.
