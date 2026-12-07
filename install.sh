@@ -42,9 +42,19 @@ INSTALL_ARGS=()
 SKIP_DEPS=0
 NO_HOST_SPAWN=0
 ASSUME_YES=0
+BUILD_FROM_SOURCE=0
 
 for arg in "$@"; do
     case "$arg" in
+        --build-from-source)
+            BUILD_FROM_SOURCE=1
+            ;;
+        --help|-h)
+            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source]' \
+                'Por padrao, instala os binarios publicados (Arch/CachyOS x86_64).' \
+                '--build-from-source: compila localmente, somente se solicitado.'
+            exit 0
+            ;;
         --skip-deps)
             SKIP_DEPS=1
             ;;
@@ -289,6 +299,13 @@ copy_manifest() {
     fi
 }
 
+if [[ "$BUILD_FROM_SOURCE" -eq 0 ]]; then
+    # shellcheck source=scripts/prebuilt.sh
+    source "$SCRIPT_DIR/scripts/prebuilt.sh"
+    install_prebuilt
+    exit 0
+fi
+
 install_dependencies
 set_install_dirs
 ensure_tools
@@ -326,7 +343,7 @@ copy_manifest "$CUR_DIR/repos/aeroshell-kwin-components/build/install_manifest.t
 
 # The native KWin blur and the Aero Glass Blur effect both try to blur the
 # decoration. Keeping both enabled makes translucent titlebars flicker.
-if [[ -x "$CUR_DIR/scripts/fix_blur_conflict.sh" ]]; then
+if [[ "${ATP_CI_BUILD:-0}" != 1 && -x "$CUR_DIR/scripts/fix_blur_conflict.sh" ]]; then
     "$CUR_DIR/scripts/fix_blur_conflict.sh" || warn "Nao foi possivel ajustar o conflito entre os efeitos de blur."
 fi
 
