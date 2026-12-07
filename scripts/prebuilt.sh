@@ -2,7 +2,7 @@
 # Sourced by install.sh after the user/privilege and concurrency checks.
 
 install_prebuilt() (
-    local package actual expected missing_count=0
+    local package missing_count=0
     local -a missing=()
     local asset=atp-arch-x86_64
     local release=https://github.com/VitorMartinsAlves/Two-Clicks-AeroThemePlasma/releases/latest/download
