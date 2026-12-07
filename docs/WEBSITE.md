@@ -8,6 +8,6 @@ In Settings → Pages → Build and deployment, choose **GitHub Actions** if Pag
 
 ## SEO
 
-Canonical URLs, crawlable HTML content, meta descriptions, Open Graph, Twitter cards, JSON-LD, internal navigation, sitemap.xml, robots.txt and a 404 page are provided. Submit the sitemap to Google Search Console using a verified URL-prefix property; GitHub project sites cannot control the owner-domain root robots.txt, so the project-level robots file is supplementary. Indexing and ranking are not guaranteed. No Search Console verification token is included.
+Separate static English and Brazilian Portuguese pages with hreflang alternates, canonical URLs, crawlable HTML content, meta descriptions, Open Graph, Twitter cards, JSON-LD, internal navigation, sitemap.xml, robots.txt and a 404 page are provided. Submit the sitemap to Google Search Console using a verified URL-prefix property; GitHub project sites cannot control the owner-domain root robots.txt, so the project-level robots file is supplementary. Indexing and ranking are not guaranteed. No Search Console verification token is included.
 
 Run locally: `python3 -m http.server 8000 --directory docs`.

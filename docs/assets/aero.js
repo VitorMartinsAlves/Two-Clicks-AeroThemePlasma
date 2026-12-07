@@ -2,19 +2,19 @@
 (() => {
 const $=(s,root=document)=>root.querySelector(s), $$=(s,root=document)=>Array.from(root.querySelectorAll(s));
 const storage={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-let lang=storage.get("atp-lang")==="pt"?"pt":"en";
+let lang=document.documentElement.lang.toLowerCase().startsWith("pt")?"pt":"en";
 let current=0;
 const shots=$$("[data-shot]");
 function gallery(n){if(!shots.length)return;current=(n+shots.length)%shots.length;const el=shots[current],caption=el.dataset[lang==="pt"?"captionPt":"captionEn"];$("#gallery-img").src=el.dataset.image;$("#gallery-img").alt=caption;$("#gallery-caption").textContent=caption;$("#gallery-counter").textContent=(current+1)+" / "+shots.length;shots.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===current)))}
 function setLanguage(){document.documentElement.lang=lang==="pt"?"pt-BR":"en";$$("[data-en][data-pt]").forEach(el=>{el.textContent=el.dataset[lang]});$$("[data-lang]").forEach(b=>{b.textContent=lang==="pt"?"EN":"PT-BR";b.setAttribute("aria-label",lang==="pt"?"Switch to English":"Mudar para português")});storage.set("atp-lang",lang);gallery(current);clock();filter()}
-$$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{lang=lang==="en"?"pt":"en";setLanguage()}));
+$("[data-lang]").forEach(b=>b.addEventListener("click",()=>{const next=new URL(b.href,location.href);next.search=location.search;next.hash=location.hash;b.href=next.href}));
 const start=$("#start-menu"),toggle=$("#start-toggle");
 function openStart(open){if(!start||!toggle)return;start.hidden=!open;toggle.setAttribute("aria-expanded",String(open));if(open)$("#start-search")?.focus()}
 toggle?.addEventListener("click",()=>openStart(start.hidden));
 document.addEventListener("click",e=>{if(start&&!start.hidden&&!start.contains(e.target)&&!toggle.contains(e.target))openStart(false)});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&start&&!start.hidden){openStart(false);toggle.focus()}});
 $$(".start-menu a").forEach(a=>a.addEventListener("click",()=>openStart(false)));
-function startSearch(){const q=$("#start-search").value.trim();location.href="nostalgia.html"+(q?"?q="+encodeURIComponent(q):"")}
+function startSearch(){const q=$("#start-search").value.trim();location.href=(lang==="pt"?"nostalgia-pt-br.html":"nostalgia.html")+(q?"?q="+encodeURIComponent(q):"")}
 $("[data-start-search]")?.addEventListener("click",startSearch);$("#start-search")?.addEventListener("keydown",e=>{if(e.key==="Enter")startSearch()});
 const walls=["default","aqua","aurora"];let wall=storage.get("atp-wall");if(walls.includes(wall))document.body.dataset.wall=wall;
 $$("[data-wallpaper]").forEach(b=>b.addEventListener("click",()=>{wall=walls[(walls.indexOf(document.body.dataset.wall||"default")+1)%walls.length];document.body.dataset.wall=wall;storage.set("atp-wall",wall)}));
@@ -38,5 +38,8 @@ $("[data-clear]")?.addEventListener("click",()=>{search.value="";favoritesOnly=f
 favButton?.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;favButton.setAttribute("aria-pressed",String(favoritesOnly));filter()});
 $("[data-random]")?.addEventListener("click",()=>{const visible=items.filter(e=>!e.hidden);if(!visible.length)return;items.forEach(e=>e.classList.remove("highlight"));const el=visible[Math.floor(Math.random()*visible.length)];el.classList.add("highlight");el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});$("a",el).focus({preventScroll:true})});
 $$(".category-nav a").forEach(a=>a.addEventListener("click",()=>{if(search.value||favoritesOnly){search.value="";favoritesOnly=false;favButton.setAttribute("aria-pressed","false");filter()}}));
+$("[data-minimize]").forEach(b=>b.addEventListener("click",()=>{const win=b.closest(".window"),body=$(".window-body",win);body.hidden=!body.hidden;b.setAttribute("aria-expanded",String(!body.hidden));b.textContent=body.hidden?"+":"−";if(body.hidden&&win.classList.contains("maximized")){$("[data-maximize]",win).click()}}));
+$("[data-maximize]").forEach(b=>b.addEventListener("click",()=>{const win=b.closest(".window"),body=$(".window-body",win);const on=!win.classList.contains("maximized");if(on){$(".window.maximized").forEach(other=>$("[data-maximize]",other).click());if(body.hidden)$("[data-minimize]",win).click()}win.classList.toggle("maximized",on);b.setAttribute("aria-pressed",String(on));document.body.classList.toggle("window-maximized",on)}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){const w=$(".window.maximized");if(w)$("[data-maximize]",w).click()}});
 setLanguage();
 })();
