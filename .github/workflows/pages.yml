@@ -26,6 +26,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: node --check docs/assets/aero.js && node --check docs/assets/desktop.js && python3 docs/tests/validate_site.py
+      - name: Install browser test dependency
+        run: |
+          npm install --prefix "$RUNNER_TEMP/aero-browser" --no-save --no-package-lock playwright@1.52.0
+          "$RUNNER_TEMP/aero-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test desktop interactions in Chromium
+        run: |
+          python3 -m http.server 8765 --directory docs >/tmp/aero-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          NODE_PATH="$RUNNER_TEMP/aero-browser/node_modules" node docs/tests/desktop-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: desktop-preview
+          path: /tmp/aero-preview-*.png
+          if-no-files-found: ignore
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: validate
