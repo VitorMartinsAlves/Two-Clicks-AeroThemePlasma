@@ -16,8 +16,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&start&&!start.hidde
 $$(".start-menu a").forEach(a=>a.addEventListener("click",()=>openStart(false)));
 function startSearch(){const q=$("#start-search").value.trim();location.href=(lang==="pt"?"nostalgia-pt-br.html":"nostalgia.html")+(q?"?q="+encodeURIComponent(q):"")}
 $("[data-start-search]")?.addEventListener("click",startSearch);$("#start-search")?.addEventListener("keydown",e=>{if(e.key==="Enter")startSearch()});
-const walls=["default","aqua","aurora"];let wall=storage.get("atp-wall");if(walls.includes(wall))document.body.dataset.wall=wall;
-$$("[data-wallpaper]").forEach(b=>b.addEventListener("click",()=>{wall=walls[(walls.indexOf(document.body.dataset.wall||"default")+1)%walls.length];document.body.dataset.wall=wall;storage.set("atp-wall",wall)}));
+const walls=["win7","default","aqua","aurora"];let wall=storage.get("atp-wall");if(walls.includes(wall))document.body.dataset.wall=wall;
+$$("[data-wallpaper]").forEach(b=>b.addEventListener("click",()=>{wall=walls[(walls.indexOf(document.body.dataset.wall||"win7")+1)%walls.length];document.body.dataset.wall=wall;storage.set("atp-wall",wall)}));
 function clock(){const now=new Date(),locale=lang==="pt"?"pt-BR":"en-US";const values={"#clock":now.toLocaleTimeString(locale,{hour:"2-digit",minute:"2-digit"}),"#date":now.toLocaleDateString(locale),"#gadget-date":now.toLocaleDateString(locale,{weekday:"long",month:"short",day:"numeric"}),"#cal-month":now.toLocaleDateString(locale,{month:"long"}),"#cal-day":String(now.getDate()),"#cal-weekday":now.toLocaleDateString(locale,{weekday:"long"})};Object.entries(values).forEach(([s,v])=>{if($(s))$(s).textContent=v});[["#hour-hand",(now.getHours()%12+now.getMinutes()/60)*30],["#minute-hand",(now.getMinutes()+now.getSeconds()/60)*6],["#second-hand",now.getSeconds()*6]].forEach(([s,deg])=>{if($(s))$(s).style.transform="rotate("+deg+"deg)"})}
 setInterval(clock,1000);
 const sticky=$("#sticky");if(sticky){const v=storage.get("atp-sticky");if(v!==null)sticky.value=v;sticky.addEventListener("input",()=>storage.set("atp-sticky",sticky.value))}
@@ -38,8 +38,5 @@ $("[data-clear]")?.addEventListener("click",()=>{search.value="";favoritesOnly=f
 favButton?.addEventListener("click",()=>{favoritesOnly=!favoritesOnly;favButton.setAttribute("aria-pressed",String(favoritesOnly));filter()});
 $("[data-random]")?.addEventListener("click",()=>{const visible=items.filter(e=>!e.hidden);if(!visible.length)return;items.forEach(e=>e.classList.remove("highlight"));const el=visible[Math.floor(Math.random()*visible.length)];el.classList.add("highlight");el.scrollIntoView({block:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});$("a",el).focus({preventScroll:true})});
 $$(".category-nav a").forEach(a=>a.addEventListener("click",()=>{if(search.value||favoritesOnly){search.value="";favoritesOnly=false;favButton.setAttribute("aria-pressed","false");filter()}}));
-$("[data-minimize]").forEach(b=>b.addEventListener("click",()=>{const win=b.closest(".window"),body=$(".window-body",win);body.hidden=!body.hidden;b.setAttribute("aria-expanded",String(!body.hidden));b.textContent=body.hidden?"+":"−";if(body.hidden&&win.classList.contains("maximized")){$("[data-maximize]",win).click()}}));
-$("[data-maximize]").forEach(b=>b.addEventListener("click",()=>{const win=b.closest(".window"),body=$(".window-body",win);const on=!win.classList.contains("maximized");if(on){$(".window.maximized").forEach(other=>$("[data-maximize]",other).click());if(body.hidden)$("[data-minimize]",win).click()}win.classList.toggle("maximized",on);b.setAttribute("aria-pressed",String(on));document.body.classList.toggle("window-maximized",on)}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){const w=$(".window.maximized");if(w)$("[data-maximize]",w).click()}});
 setLanguage();
 })();
