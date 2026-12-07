@@ -1,5 +1,7 @@
 # Two-Clicks-AeroThemePlasma
 
+[Explore the Aero website / Explore o site Aero](https://vitormartinsalves.github.io/Two-Clicks-AeroThemePlasma/) · [Nostalgia Explorer](https://vitormartinsalves.github.io/Two-Clicks-AeroThemePlasma/nostalgia.html)
+
 # English
 
 This repository is a customized AeroThemePlasma distribution focused on reducing the number of manual steps required to install and tune a Windows 7 Aero-style KDE Plasma setup, especially on Arch/CachyOS systems.
