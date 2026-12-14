@@ -25,36 +25,32 @@ install_prebuilt() (
     temp="$(mktemp -d)"
     trap 'rm -rf -- "$temp"' EXIT
     cd "$temp"
-    log "Baixando pacote pre-compilado (sem CMake, Ninja ou compiladores)."
-    for package in "$asset.tar.gz" "$asset.abi" "$asset.runtime" "$asset.sha256"; do
+    # Check the small, checksummed ABI metadata before downloading the large archive.
+    log "Verificando compatibilidade dos binarios com o sistema."
+    for package in "$asset.abi" "$asset.runtime" "$asset.sha256"; do
         curl --fail --silent --show-error --location --retry 3 \
             --proto '=https' --proto-redir '=https' \
             "$release/$package" -o "$package" \
-            || die "Release binaria indisponivel. Confira https://github.com/VitorMartinsAlves/Two-Clicks-AeroThemePlasma/actions/workflows/prebuilt.yml e GitHub Releases; nenhuma compilacao sera iniciada."
+            || die "Metadados da release indisponiveis."
     done
-    sha256sum --check --strict "$asset.sha256" || die "Falha na verificacao SHA-256."
     [[ -s "$asset.abi" && -s "$asset.runtime" ]] || die "Metadados binarios vazios."
-    # Reject stale releases that predate the Gadgets integration before modifying the host.
+    for package in "$asset.abi" "$asset.runtime"; do
+        awk -v name="$package" '$2 == name { print; n++ } END { if (n != 1) exit 1 }' "$asset.sha256" \
+            | sha256sum --check --strict || die "Falha SHA-256 nos metadados."
+    done
+
+    # shellcheck source=scripts/check-prebuilt-abi.sh
+    source "$SCRIPT_DIR/scripts/check-prebuilt-abi.sh"
+    check_prebuilt_abi "$asset.abi" initial || die "ABI incompativel. Execute sudo pacman -Syu e reinicie antes de tentar novamente. Se as versoes continuarem diferentes, aguarde uma release compativel ou use --build-from-source explicitamente."
+
+    log "Baixando pacote pre-compilado (sem CMake, Ninja ou compiladores)."
+    curl --fail --silent --show-error --location --retry 3 \
+        --proto '=https' --proto-redir '=https' \
+        "$release/$asset.tar.gz" -o "$asset.tar.gz" \
+        || die "Release binaria indisponivel; nenhuma compilacao sera iniciada."
+    sha256sum --check --strict "$asset.sha256" || die "Falha na verificacao SHA-256."
     python3 "$SCRIPT_DIR/scripts/validate_prebuilt.py" "$asset.tar.gz" > install_manifest.txt
     bash "$SCRIPT_DIR/scripts/check-gadget-manifest.sh" install_manifest.txt || die "Release ainda nao inclui os seis Gadgets. Confira os builds recentes no GitHub."
-
-    # Ignore only the Arch packaging revision (pkgrel), not the upstream
-    # version or epoch. CachyOS can rebuild identical upstream versions.
-    check_abi() {
-        local name version installed
-        while read -r name version; do
-            [[ "$name" =~ ^[a-zA-Z0-9@._+-]+$ && -n "$version" ]] \
-                || die "Metadados ABI invalidos."
-            if installed="$(pacman -Q -- "$name" 2>/dev/null)"; then
-                installed="${installed#* }"
-                [[ "${installed%-*}" == "${version%-*}" ]] \
-                    || die "ABI incompativel: $name instalado=$installed, pacote=$version. Atualize o sistema inteiro ou aguarde uma release compativel; sem build automatico."
-            elif [[ "$1" == final ]]; then
-                die "Dependencia ABI ausente: $name"
-            fi
-        done < "$asset.abi"
-    }
-    check_abi initial
 
     while IFS= read -r package; do
         [[ "$package" =~ ^[a-zA-Z0-9@._+-]+$ ]] || die "Lista de dependencias invalida."
@@ -69,7 +65,7 @@ install_prebuilt() (
         [[ "$ASSUME_YES" -eq 0 ]] || flags+=(--noconfirm)
         "$SU_CMD" pacman "${flags[@]}" "${missing[@]}"
     fi
-    check_abi final
+    check_prebuilt_abi "$asset.abi" final || die "ABI incompativel apos instalar dependencias. Nenhum arquivo do tema foi instalado."
     ensure_command update-mime-database
 
     # Validate every path before extracting, and check all dynamic libraries
