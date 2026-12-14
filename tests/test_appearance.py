@@ -27,7 +27,7 @@ class AppearanceTests(unittest.TestCase):
                     a = luminance(cfg["Colors:" + name][bg])
                     b = luminance(cfg["Colors:" + name]["ForegroundNormal"])
                     self.assertGreaterEqual((max(a,b)+.05)/(min(a,b)+.05), 4.5, (path,name,bg))
-                    self.assertGreater(a, .6)
+                    self.assertGreater(a, .6, (path, name, bg, cfg["Colors:" + name][bg]))
 
     def test_caption_patch(self):
         upstream = """        QLabel label(caption);
