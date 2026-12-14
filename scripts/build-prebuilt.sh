@@ -13,7 +13,7 @@ pacman -Syu --noconfirm --needed \
     plasma5support shared-mime-info kvantum sddm sddm-kcm plasma-nm plasma-pa \
     plasma-workspace plasma-desktop kwin kdecoration libplasma libksysguard \
     plasma-activities plasma-activities-stats layer-shell-qt polkit-qt6 \
-    polkit-kde-agent libdrm
+    polkit-kde-agent libdrm kunitconversion kholidays
 
 [[ "$(pacman -Q plasma-workspace)" == "plasma-workspace 6.8."* ]] \
     || { echo "Arch repositories are outside the supported Plasma 6.8 branch." >&2; exit 1; }
@@ -33,9 +33,10 @@ runuser -u builder -- env ATP_CI_BUILD=1 ATP_JOBS=2 \
 bash scripts/fix-prebuilt-rpath.sh /
 
 asset=atp-arch-x86_64
-# Capture the final installed files from all nine CMake manifests.
+# Capture the final installed files from all CMake manifests, including Gadgets.
 cat manifest/*_install_manifest.txt | awk 'NF' | sort -u > /tmp/atp-manifest
 [[ -s /tmp/atp-manifest ]]
+bash scripts/check-gadget-manifest.sh /tmp/atp-manifest
 while IFS= read -r path; do
     [[ "$path" == /* && ( -f "$path" || -L "$path" ) ]] \
         || { echo "Missing or invalid installed file: $path" >&2; exit 1; }
@@ -75,6 +76,8 @@ plasma-activities-stats
 layer-shell-qt
 polkit-qt6
 polkit-kde-agent
+kunitconversion
+kholidays
 EOF
 while IFS= read -r path; do
     [[ -f "$path" && ! -L "$path" ]] || continue

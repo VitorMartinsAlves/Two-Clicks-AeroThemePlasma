@@ -2,6 +2,12 @@
 
 [Explore the Aero website / Explore o site Aero](https://vitormartinsalves.github.io/Two-Clicks-AeroThemePlasma/) · [Nostalgia Explorer](https://vitormartinsalves.github.io/Two-Clicks-AeroThemePlasma/nostalgia.html)
 
+## AeroShell Gadgets / Gadgets do Windows 7
+
+The integrated upstream package provides six desktop widgets: analog clock, CPU meter, sticky notes, RSS feeds, weather and image slideshow. After installing a compatible new release (or building from source), open the desktop widget picker and add the desired gadgets. They are not automatically placed on the desktop. Arch/CachyOS dependencies: `kunitconversion` and `kholidays`. The calendar is not yet implemented upstream. No Vista profile is included.
+
+Créditos: catpswin56, WackyIdeas e colaboradores AeroShell. Consulte [CREDITS.md](./CREDITS.md) e [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). A release deve conter os seis gadgets; versões antigas são recusadas pelo instalador atualizado.
+
 # English
 
 This repository is a customized AeroThemePlasma distribution focused on reducing the number of manual steps required to install and tune a Windows 7 Aero-style KDE Plasma setup, especially on Arch/CachyOS systems.

@@ -72,4 +72,7 @@ find_package(PlasmaWaylandProtocols 1.23.0 REQUIRED)
 add_subdirectory(plasma)
 add_subdirectory(misc)
 
+# Preserve third-party attribution in source and binary installations.
+install(FILES CREDITS.md THIRD_PARTY_NOTICES.md LICENSE DESTINATION share/doc/two-clicks-aerothemeplasma)
+
 feature_summary(WHAT ALL FATAL_ON_MISSING_REQUIRED_PACKAGES)

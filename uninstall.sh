@@ -92,6 +92,7 @@ BUILD_DIRS=(
     "repos/aeroshell-sddm-kcm/build"
     "repos/aerothemeplasma-icons/build"
     "repos/aerothemeplasma-sounds/build"
+    "repos/aeroshell-gadgets/build"
     "build"
     "build_x11"
 )
