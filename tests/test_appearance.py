@@ -49,3 +49,16 @@ class AppearanceTests(unittest.TestCase):
         self.assertIn("QString(caption).replace", fixed)
         with self.assertRaises(ValueError):
             caption.patch_caption(fixed)
+
+    def test_notification_auto_placement(self):
+        source = (ROOT / "plasma/plasmoids/src/notifications_src/notifications/global/Globals.qml").read_text()
+        auto = source.split("case NotificationManager.Settings.CloseToWidget:", 1)[1].split("case NotificationManager.Settings.TopLeft:", 1)[0]
+        self.assertIn("return Qt.AlignBottom | Qt.AlignRight;", auto)
+        self.assertIn("if (!plasmoidItem || !plasmoidItem.plasmoid)", source)
+        self.assertIn("case NotificationManager.Settings.TopRight:", source)
+
+    def test_tray_bottom_anchor(self):
+        source = (ROOT / "plasma/plasmoids/src/systemtray_src/systemtray/package/contents/ui/main.qml").read_text()
+        self.assertIn("let py = area.y + area.height - height - margin;", source)
+        self.assertIn("root.mapToGlobal(0, 0)", source)
+        self.assertNotIn("onYChanged: {", source)

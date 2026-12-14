@@ -85,30 +85,10 @@ QtObject {
         }
 
         switch (notificationSettings.popupPosition) {
-        // Auto-determine location based on plasmoid location
+        // Windows 7: automatic notifications belong above the bottom-right tray.
+        // Explicit positions selected in KDE notification settings are still respected.
         case NotificationManager.Settings.CloseToWidget:
-            if (!plasmoid) {
-                return Qt.AlignBottom | Qt.AlignRight; // just in case
-            }
-
-            var alignment = 0;
-            // NOTE this is our "plasmoid" property from above, don't port this to Plasmoid attached property!
-            if (plasmoid.location === PlasmaCore.Types.LeftEdge) {
-                alignment |= Qt.AlignLeft;
-            } else if (plasmoid.location === PlasmaCore.Types.RightEdge) {
-                alignment |= Qt.AlignRight;
-            // No horizontal alignment flag has it place it left or right depending on
-            // which half of the *panel* the notification plasmoid is in
-            }
-
-            if (plasmoid.location === PlasmaCore.Types.TopEdge) {
-                alignment |= Qt.AlignTop;
-            } else if (plasmoid.location === PlasmaCore.Types.BottomEdge) {
-                alignment |= Qt.AlignBottom;
-            // No vertical alignment flag has it place it top or bottom edge depending on
-            // which half of the *screen* the notification plasmoid is in
-            }
-            return alignment;
+            return Qt.AlignBottom | Qt.AlignRight;
 
         case NotificationManager.Settings.TopLeft:
             return Qt.AlignTop | Qt.AlignLeft;
@@ -136,18 +116,6 @@ QtObject {
                            containment.screenGeometry.y + containment.availableScreenRect.y,
                            containment.availableScreenRect.width,
                            containment.availableScreenRect.height);
-
-        // When no explicit screen corner is configured,
-        // restrict notification popup position by horizontal panel width
-        if (visualParent && notificationSettings.popupPosition === NotificationManager.Settings.CloseToWidget
-            && plasmoid.formFactor === PlasmaCore.Types.Horizontal) {
-            const visualParentWindow = visualParent.Window.window;
-            if (visualParentWindow) {
-                const left = Math.max(rect.left, visualParentWindow.x);
-                const right = Math.min(rect.right, visualParentWindow.x + visualParentWindow.width);
-                rect = Qt.rect(left, rect.y, right - left, rect.height);
-            }
-        }
 
         return rect;
     }
@@ -208,7 +176,7 @@ QtObject {
     // Sorts plasmoids based on a heuristic to find a suitable plasmoid to follow when placing popups
     function ratePlasmoids() {
         var plasmoidScore = function(plasmoidItem) {
-            if (!plasmoidItem || plasmoidItem.plasmoid) {
+            if (!plasmoidItem || !plasmoidItem.plasmoid) {
                 return 0;
             }
 
@@ -320,14 +288,11 @@ QtObject {
         if (screenRect.width <= 0 || screenRect.height <= 0) {
             return;
         }
-        if (!globals.visualParent) {
-            return;
-        }
 
         let effectivePopupLocation = popupLocation;
 
         const visualParent = globals.visualParent;
-        const visualParentWindow = visualParent.Window.window;
+        const visualParentWindow = visualParent ? visualParent.Window.window : null;
 
         // When no horizontal alignment is specified, place it depending on which half of the *panel*
         // the notification plasmoid is in
@@ -347,7 +312,7 @@ QtObject {
         // the notification plasmoid is in
         if (!(effectivePopupLocation & (Qt.AlignTop | Qt.AlignBottom))) {
             const screenVCenter = screenRect.y + screenRect.height / 2;
-            const iconVCenter = visualParent.mapToGlobal(0, visualParent.height / 2).y;
+            const iconVCenter = visualParent ? visualParent.mapToGlobal(0, visualParent.height / 2).y : screenRect.y + screenRect.height;
 
             if (iconVCenter < screenVCenter) {
                 effectivePopupLocation |= Qt.AlignTop;
@@ -406,7 +371,6 @@ QtObject {
             }
             popup.intendedX = popup.x;
             popup.intendedY = popup.y;
-            console.log(popup.x, popup.y);
 
             // don't let notifications take more than popupMaximumScreenFill of the screen
             var visible = true;

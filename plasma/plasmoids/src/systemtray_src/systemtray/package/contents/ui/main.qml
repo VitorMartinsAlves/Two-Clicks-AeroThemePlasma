@@ -331,7 +331,7 @@ ContainmentItem {
             x: 0
             y: 0
             property int flyoutMargin: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing/2
-            property bool firstTimePopup: false
+            property bool positioning: false
 
             hideOnWindowDeactivate: !Plasmoid.configuration.pin
             visible: systemTrayState.expanded
@@ -343,52 +343,48 @@ ContainmentItem {
             onHeightChanged: setDialogPosition();
 
             function setDialogPosition() {
-                var rootPos = root.mapToGlobal(root.x, root.y);
-                var pos = root.mapToGlobal(currentHighlight.x, currentHighlight.y);
-                var availScreen = Plasmoid.containment.availableScreenRect;
-                var screen = root.screenGeometry;
-                var availableScreenGeometry = Qt.rect(availScreen.x + screen.x, availScreen.y + screen.y, availScreen.width, availScreen.height);
-
-                if(Plasmoid.location === PlasmaCore.Types.BottomEdge) {
-                    x = pos.x - width / 2 + (expandedRepresentation.hiddenLayout.visible ? flyoutMargin + Kirigami.Units.smallSpacing/2 : currentHighlight.width / 2);
-                    y = pos.y - height - flyoutMargin;
-
-                } else if(Plasmoid.location === PlasmaCore.Types.LeftEdge) {
-                    y = pos.y - height / 2 + flyoutMargin;
-                    x = rootPos.x + root.width + flyoutMargin;
-
-                } else if(Plasmoid.location === PlasmaCore.Types.RightEdge) {
-                    y = pos.y - height / 2 + flyoutMargin;
-                    x = rootPos.x - flyoutMargin - width;
-
-                } else if(Plasmoid.location === PlasmaCore.Types.TopEdge) {
-                    x = pos.x - width / 2 + (expandedRepresentation.hiddenLayout.visible ? flyoutMargin + Kirigami.Units.smallSpacing/2 : currentHighlight.width / 2);
-                    y = rootPos.y + root.height + flyoutMargin;
+                if (positioning || !visible || width <= 0 || height <= 0)
+                    return;
+                const avail = Plasmoid.containment.availableScreenRect;
+                const screen = root.screenGeometry;
+                if (avail.width <= 0 || avail.height <= 0)
+                    return;
+                const area = Qt.rect(avail.x + screen.x, avail.y + screen.y, avail.width, avail.height);
+                const origin = root.mapToGlobal(0, 0);
+                const item = currentHighlight.mapToGlobal(currentHighlight.width / 2, currentHighlight.height / 2);
+                const margin = flyoutMargin;
+                // Default to the bottom tray while containment location is not ready.
+                let px = item.x - width / 2;
+                let py = area.y + area.height - height - margin;
+                switch (Plasmoid.location) {
+                case PlasmaCore.Types.LeftEdge:
+                    px = origin.x + root.width + margin;
+                    py = item.y - height / 2;
+                    break;
+                case PlasmaCore.Types.RightEdge:
+                    px = origin.x - width - margin;
+                    py = item.y - height / 2;
+                    break;
+                case PlasmaCore.Types.TopEdge:
+                    py = origin.y + root.height + margin;
+                    break;
+                case PlasmaCore.Types.BottomEdge:
+                    // Anchor to the usable screen bottom, not an icon's transient Y.
+                    break;
                 }
-
-                if(x < availableScreenGeometry.x) x = availableScreenGeometry.x + flyoutMargin;
-                if(x + dialog.width >= availableScreenGeometry.x + availScreen.width) {
-                    x = availableScreenGeometry.x + availScreen.width - dialog.width - flyoutMargin;
-                }
-                if(y < availableScreenGeometry.y) y = availableScreenGeometry.y + flyoutMargin;
-                if(y + dialog.height >= availableScreenGeometry.y + availScreen.height) {
-                    y = availableScreenGeometry.y + availScreen.height - dialog.height - flyoutMargin;
-                }
-                /*if(root.vertical) {
-                    if(pos.x > dialog.x) dialog.x -= flyoutMargin;
-                    else dialog.x += flyoutMargin;
-                } else {
-                    if(pos.y > dialog.y) dialog.y -= flyoutMargin;
-                    else dialog.y += flyoutMargin;
-                }*/
-            }
-            onYChanged: {
-                if(!firstTimePopup) { setDialogPosition(); }
-                firstTimePopup = true;
+                const minX = area.x + margin;
+                const minY = area.y + margin;
+                const maxX = Math.max(minX, area.x + area.width - width - margin);
+                const maxY = Math.max(minY, area.y + area.height - height - margin);
+                positioning = true;
+                x = Math.max(minX, Math.min(px, maxX));
+                y = Math.max(minY, Math.min(py, maxY));
+                positioning = false;
             }
             onVisibleChanged: {
-                if(visible) {
+                if (visible) {
                     setDialogPosition();
+                    Qt.callLater(setDialogPosition);
                 }
                 if (!visible) {
                     expandedSync.restart();
