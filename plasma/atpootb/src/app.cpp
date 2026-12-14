@@ -324,6 +324,9 @@ void App::applyLookAndFeel()
             << QProcess::execute("kvantummanager", { "--set", "Windows7Aero" });
     // Apply the complete light palette explicitly; changing only the scheme name
     // can leave color groups inherited from the previous distribution theme.
+    // The KDE CLI skips an already selected scheme, even if its palette changed.
+    // Apply a known light scheme first to invalidate stale per-user color groups.
+    QProcess::execute("plasma-apply-colorscheme", { "BreezeLight" });
     if (QProcess::execute("plasma-apply-colorscheme", { "Aero" }) != 0) {
         qWarning() << "Could not apply the Aero color scheme; review KDE Colors settings.";
     }

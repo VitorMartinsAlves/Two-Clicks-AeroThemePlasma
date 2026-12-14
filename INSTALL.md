@@ -422,6 +422,6 @@ The binary installer checks all installed ABI-sensitive package versions before 
 
 ### Windows 7 light appearance and caption readability
 
-The updated release ships a light palette for standard and translucent Seven-Black controls and a SMOD caption renderer that draws the title once with a softer halo. The original glass and window button assets remain intact. After installing the new release, log out and back in. If an existing user profile still has stale colors, run `plasma-apply-colorscheme Aero` and `kvantummanager --set Windows7Aero` as the desktop user; log out again. The OOTB wizard explicitly applies the full Aero palette on new setups. Browser-specific dark modes are not changed.
+The updated release ships a light palette for standard and translucent Seven-Black controls and a SMOD caption renderer that draws the title once with a softer halo. The original glass and window button assets remain intact. After installing the new release, log out and back in. If an existing user profile still has stale colors, run `plasma-apply-colorscheme BreezeLight && plasma-apply-colorscheme Aero` and `kvantummanager --set Windows7Aero` as the desktop user; log out again. The OOTB wizard explicitly applies the full Aero palette on new setups. Browser-specific dark modes are not changed.
 
 Notifications default to the bottom right in automatic (Close to Widget) mode. Explicit KDE notification placement preferences remain respected. Tray flyouts use the available screen bounds and the panel edge, including monitors with nonzero screen origins.
