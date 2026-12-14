@@ -322,6 +322,11 @@ void App::applyLookAndFeel()
             << QProcess::execute("plasma-apply-lookandfeel", { "-a", "authui7" });
     qInfo() << "kvantummanager exit code:"
             << QProcess::execute("kvantummanager", { "--set", "Windows7Aero" });
+    // Apply the complete light palette explicitly; changing only the scheme name
+    // can leave color groups inherited from the previous distribution theme.
+    if (QProcess::execute("plasma-apply-colorscheme", { "Aero" }) != 0) {
+        qWarning() << "Could not apply the Aero color scheme; review KDE Colors settings.";
+    }
     qInfo() << "plasma-apply-cursortheme exit code:"
             << QProcess::execute("plasma-apply-cursortheme", { "aero-drop", "--size", "32" });
     qInfo() << "aeroshell_update_default_rules exit code:"

@@ -419,3 +419,7 @@ Créditos: catpswin56, WackyIdeas e colaboradores AeroShell. Consulte [CREDITS.m
 ### ABI mismatch on Arch/CachyOS
 
 The binary installer checks all installed ABI-sensitive package versions before downloading the archive and reports every mismatch. Only the package revision (pkgrel) is ignored; do not bypass the check or upgrade individual KDE packages. Run `sudo pacman -Syu` and reboot, then retry. If the repository versions still differ from the binary release, use a compatible release or explicitly build from source. The installer never automatically upgrades the whole system or compiles locally.
+
+### Windows 7 light appearance and caption readability
+
+The updated release ships a light palette for standard and translucent Seven-Black controls and a SMOD caption renderer that draws the title once with a softer halo. The original glass and window button assets remain intact. After installing the new release, log out and back in. If an existing user profile still has stale colors, run `plasma-apply-colorscheme Aero` and `kvantummanager --set Windows7Aero` as the desktop user; log out again. The OOTB wizard explicitly applies the full Aero palette on new setups. Browser-specific dark modes are not changed.

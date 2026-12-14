@@ -103,7 +103,7 @@ ForegroundPositive=39,174,96
 ForegroundVisited=128,0,128
 
 [General]
-ColorScheme=BreezeClassic
+ColorScheme=Aero
 Name=Aero
 shadeSortColumn=true
 
