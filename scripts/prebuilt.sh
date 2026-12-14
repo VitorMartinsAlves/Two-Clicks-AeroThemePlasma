@@ -34,6 +34,9 @@ install_prebuilt() (
     done
     sha256sum --check --strict "$asset.sha256" || die "Falha na verificacao SHA-256."
     [[ -s "$asset.abi" && -s "$asset.runtime" ]] || die "Metadados binarios vazios."
+    # Reject stale releases that predate the Gadgets integration before modifying the host.
+    python3 "$SCRIPT_DIR/scripts/validate_prebuilt.py" "$asset.tar.gz" > install_manifest.txt
+    bash "$SCRIPT_DIR/scripts/check-gadget-manifest.sh" install_manifest.txt || die "Release ainda nao inclui os seis Gadgets. Confira os builds recentes no GitHub."
 
     # Ignore only the Arch packaging revision (pkgrel), not the upstream
     # version or epoch. CachyOS can rebuild identical upstream versions.
@@ -71,7 +74,6 @@ install_prebuilt() (
 
     # Validate every path before extracting, and check all dynamic libraries
     # in a private staging directory before writing anything to /usr.
-    python3 "$SCRIPT_DIR/scripts/validate_prebuilt.py" "$asset.tar.gz" > install_manifest.txt
     mkdir staged
     tar -xzf "$asset.tar.gz" -C staged --no-same-owner --no-same-permissions
     local path output
@@ -98,5 +100,6 @@ install_prebuilt() (
         "$CUR_DIR/scripts/fix_blur_conflict.sh" || warn "Nao foi possivel ajustar o conflito de blur."
     fi
     log "Instalacao binaria concluida. Nenhum componente foi compilado localmente."
+    log "Gadgets: catpswin56 e colaboradores AeroShell (AGPL-3.0)."
     printf '%s\n' 'Reinicie a sessao do Plasma para carregar todos os componentes.'
 )

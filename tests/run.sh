@@ -9,6 +9,11 @@ for script in install.sh uninstall.sh migration-uninstall.sh scripts/setup_termi
     bash -n "$script"
 done
 
+echo "==> AeroShell Gadgets manifest tests"
+bash -n scripts/check-gadget-manifest.sh
+bash -n tests/test_gadget_manifest.sh
+bash tests/test_gadget_manifest.sh
+
 echo "==> Python rollback tests"
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 

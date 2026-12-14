@@ -41,3 +41,20 @@ jobs:
           if ! git merge-base --is-ancestor "$mirror_sha" HEAD; then
             echo '::warning::Upstream changes available. Review before merging.'
           fi
+
+      - name: Report companion project revisions
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '## AeroShell companion mirrors'
+            for repo in libplasma uac-polkit-agent smod aeroshell-workspace aeroshell-kwin-components; do
+              sha=$(git ls-remote --exit-code "https://github.com/aeroshell-desktop/$repo.git" refs/heads/Plasma/6.8 | awk '{print $1}')
+              echo "- $repo (Plasma/6.8): $sha"
+            done
+            gadget_sha=$(git ls-remote --exit-code https://github.com/aeroshell-desktop/aeroshell-gadgets.git refs/heads/master | awk '{print $1}')
+            echo "- aeroshell-gadgets (master): $gadget_sha"
+            if [[ "$gadget_sha" != b2e999165eb92c9fdd7f712e368531a205af1b70 ]]; then
+              echo '::warning::AeroShell Gadgets changed upstream; review before updating pinned revision.' >&2
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

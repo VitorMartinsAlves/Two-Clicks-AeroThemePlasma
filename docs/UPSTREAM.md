@@ -13,3 +13,7 @@ The upstream-check workflow checks both the official mirror and canonical GitGud
 ## Payload compatibility
 
 The first full CI build compiled and installed the components successfully but the archive validator rejected /etc/fonts/conf.d/95-segoeui-hinting.conf. This fontconfig symlink is installed by AeroShell Workspace. The UAC agent also installs an autostart entry and a systemd user service override. Permit these three exact paths in the archive validator and uninstaller, keeping unrelated /etc entries forbidden. Regression tests verify both acceptance and rejection.
+
+## Windows 7 Gadgets integration
+
+AeroShell Gadgets is an additional companion, pinned to the mirror's `master` revision `b2e999165eb92c9fdd7f712e368531a205af1b70` (its CMake version is 6.7.5; Plasma 6.8 build/runtime compatibility requires CI and desktop testing). The source build compiles it and records its install manifest. The binary pipeline checks five widget metadata paths and the compiled weather plugin, resolves runtime dependencies and includes the source archive. Existing Plasma/6.8 companion branches remain managed by the existing build process. The monitoring workflow lists their mirror heads and flags a new Gadgets revision for review. No VistaThemePlasma integration.

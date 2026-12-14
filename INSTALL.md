@@ -407,3 +407,11 @@ kpackagetool6 -t "KWin/WindowSwitcher" -r "thumbnail_seven"
 ### SMOD Glow binary compatibility
 
 The prebuilt pipeline adds a relocatable `$ORIGIN` RUNPATH to `smodglow.so` so it resolves the SMOD decoration plugin from its actual KDE plugin directory. It preserves the existing RUNPATH and verifies the resolved file before packaging. This does not change global linker configuration or require `patchelf` on the user's machine. The release still fails if any ELF dependency is unresolved.
+
+
+## AeroShell Gadgets / Gadgets do Windows 7
+
+The integrated upstream package provides six desktop widgets: analog clock, CPU meter, sticky notes, RSS feeds, weather and image slideshow. After installing a compatible new release (or building from source), open the desktop widget picker and add the desired gadgets. They are not automatically placed on the desktop. Arch/CachyOS dependencies: `kunitconversion` and `kholidays`. The calendar is not yet implemented upstream. No Vista profile is included.
+
+Créditos: catpswin56, WackyIdeas e colaboradores AeroShell. Consulte [CREDITS.md](./CREDITS.md) e [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). A release deve conter os seis gadgets; versões antigas são recusadas pelo instalador atualizado.
+

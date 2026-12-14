@@ -173,6 +173,8 @@ install_arch_deps() {
         plasma-activities-stats
         layer-shell-qt
         polkit-qt6
+        kunitconversion
+        kholidays
     )
 
     local missing
@@ -360,8 +362,16 @@ clone_or_update https://gitgud.io/aeroshell/atp/aerothemeplasma-sounds.git aerot
 build_install_cmake "$CUR_DIR/repos/aerothemeplasma-sounds" "$CUR_DIR/repos/aerothemeplasma-sounds/build"
 copy_manifest "$CUR_DIR/repos/aerothemeplasma-sounds/build/install_manifest.txt" sounds_install_manifest.txt
 
+# AeroShell Gadgets: catpswin56 and upstream contributors (AGPL-3.0).
+# The upstream uses master, not the Plasma/6.8 branch; use a reviewed revision.
+clone_or_update https://github.com/aeroshell-desktop/aeroshell-gadgets.git aeroshell-gadgets master
+git -C "$CUR_DIR/repos/aeroshell-gadgets" checkout --detach b2e999165eb92c9fdd7f712e368531a205af1b70
+build_install_cmake "$CUR_DIR/repos/aeroshell-gadgets" "$CUR_DIR/repos/aeroshell-gadgets/build"
+copy_manifest "$CUR_DIR/repos/aeroshell-gadgets/build/install_manifest.txt" aeroshell-gadgets_install_manifest.txt
+bash "$CUR_DIR/scripts/check-gadget-manifest.sh" "$CUR_DIR/repos/aeroshell-gadgets/build/install_manifest.txt"
+
 build_install_cmake "$CUR_DIR" "$CUR_DIR/build" "-DCMAKE_INSTALL_LIBEXECDIR=$LIBEXEC_DIR"
 copy_manifest "$CUR_DIR/build/install_manifest.txt" aerothemeplasma_install_manifest.txt
 
-log "Instalacao concluida."
+log "Instalacao concluida. Gadgets: catpswin56 e colaboradores AeroShell (AGPL-3.0)."
 printf 'Reinicie a sessao do Plasma (ou entre na sessao AeroThemePlasma no SDDM) para carregar todos os componentes.\n'
