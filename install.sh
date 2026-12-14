@@ -235,6 +235,7 @@ ensure_command() {
 ensure_tools() {
     ensure_command git
     ensure_command cmake
+    ensure_command python3
     ensure_command update-mime-database
 }
 
@@ -330,7 +331,16 @@ build_install_cmake "$CUR_DIR/repos/uac-polkit-agent" "$CUR_DIR/repos/uac-polkit
 copy_manifest "$CUR_DIR/repos/uac-polkit-agent/build/install_manifest.txt" uac-polkit-agent_install_manifest.txt
 
 clone_or_update https://gitgud.io/aeroshell/smod.git smod
-build_install_cmake "$CUR_DIR/repos/smod" "$CUR_DIR/repos/smod/build"
+# Keep upstream checkout clean: restore the original source even if the build fails.
+(
+    smod_source="$CUR_DIR/repos/smod/kdecoration/smoddecoration.cpp"
+    git -C "$CUR_DIR/repos/smod" diff --quiet HEAD -- kdecoration/smoddecoration.cpp || die "SMOD caption source has local edits; refusing to overwrite."
+    smod_original="$(mktemp)"
+    cp -p -- "$smod_source" "$smod_original"
+    trap 'cp -p -- "$smod_original" "$smod_source"; rm -f -- "$smod_original"' EXIT
+    python3 "$CUR_DIR/scripts/patch-smod-caption.py" "$smod_source"
+    build_install_cmake "$CUR_DIR/repos/smod" "$CUR_DIR/repos/smod/build"
+)
 copy_manifest "$CUR_DIR/repos/smod/build/install_manifest.txt" smod_install_manifest.txt
 
 clone_or_update https://gitgud.io/aeroshell/aeroshell-workspace.git aeroshell-workspace

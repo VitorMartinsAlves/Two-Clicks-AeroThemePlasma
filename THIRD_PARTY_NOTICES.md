@@ -9,3 +9,5 @@ The existing release pipeline attaches corresponding upstream source archives, c
 Microsoft assets, trademarks, icons, sound files, fonts and other third-party artwork may carry separate restrictions. A code license and credit alone do not authorize redistribution of those assets. Do not treat this notice as a rights clearance. Review new assets before publishing any binary package, and obtain permission or use redistributable replacements where necessary.
 
 See [CREDITS.md](CREDITS.md) and [docs/UPSTREAM.md](docs/UPSTREAM.md).
+
+Local SMOD caption changes: original SMOD renderer by AeroShell contributors (AGPL-3.0). The corresponding source archive contains the upstream revision and the fork's `scripts/patch-smod-caption.py`, applied at build time. Original frame, glow and button artwork remains credited to upstream.
