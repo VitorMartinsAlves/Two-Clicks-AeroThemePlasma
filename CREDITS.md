@@ -7,7 +7,7 @@ Two-Clicks-AeroThemePlasma is an independent installer and distribution of the W
 | Component | Attribution and original source |
 | --- | --- |
 | AeroThemePlasma | [WackyIdeas](https://gitgud.io/wackyideas/) and AeroShell contributors — [canonical source](https://gitgud.io/aeroshell/atp/aerothemeplasma) · [mirror](https://github.com/aeroshell-desktop/aerothemeplasma) |
-| AeroShell Gadgets | [catpswin56](https://gitgud.io/catpswin56/) and contributors, including WackyIdeas (notes gadget improvements) — [mirror and credits](https://github.com/aeroshell-desktop/aeroshell-gadgets) |
+| AeroShell Gadgets | [catpswin56](https://gitgud.io/catpswin56/) and contributors, including WackyIdeas (notes gadget improvements), Luís Gabriel Lima (weather applet) and Bohdan Onofriichuk (weather applet code) — [mirror and credits](https://github.com/aeroshell-desktop/aeroshell-gadgets) |
 | AeroShell KWin Components | AeroShell contributors, including Souris-2d07 — [source](https://github.com/aeroshell-desktop/aeroshell-kwin-components) |
 | SMOD | AeroShell contributors — [source and AUTHORS](https://github.com/aeroshell-desktop/smod) |
 | UAC Polkit Agent | KDE and AeroShell contributors — [source and LICENSES](https://github.com/aeroshell-desktop/uac-polkit-agent) |
