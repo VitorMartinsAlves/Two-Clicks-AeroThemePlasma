@@ -415,3 +415,7 @@ The integrated upstream package provides six desktop widgets: analog clock, CPU 
 
 Créditos: catpswin56, WackyIdeas e colaboradores AeroShell. Consulte [CREDITS.md](./CREDITS.md) e [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). A release deve conter os seis gadgets; versões antigas são recusadas pelo instalador atualizado.
 
+
+### ABI mismatch on Arch/CachyOS
+
+The binary installer checks all installed ABI-sensitive package versions before downloading the archive and reports every mismatch. Only the package revision (pkgrel) is ignored; do not bypass the check or upgrade individual KDE packages. Run `sudo pacman -Syu` and reboot, then retry. If the repository versions still differ from the binary release, use a compatible release or explicitly build from source. The installer never automatically upgrades the whole system or compiles locally.

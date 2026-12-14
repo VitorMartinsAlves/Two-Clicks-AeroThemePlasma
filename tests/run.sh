@@ -14,6 +14,11 @@ bash -n scripts/check-gadget-manifest.sh
 bash -n tests/test_gadget_manifest.sh
 bash tests/test_gadget_manifest.sh
 
+echo "==> Prebuilt ABI compatibility tests"
+bash -n scripts/check-prebuilt-abi.sh
+bash -n tests/test_prebuilt_abi.sh
+bash tests/test_prebuilt_abi.sh
+
 echo "==> Python rollback tests"
 python3 -m unittest discover -s tests -p 'test_*.py' -v
 
