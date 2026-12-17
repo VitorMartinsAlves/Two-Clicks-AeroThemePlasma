@@ -1212,13 +1212,13 @@ PlasmaCore.Dialog {
 					text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Shut down")
 
 					font.pixelSize: 12
-					color: searching ? shutdownTextColor : Kirigami.Theme.textColor
+					color: searching ? shutdownTextColor : "#ffffff"
 					anchors.horizontalCenter: parent.horizontalCenter
 					anchors.verticalCenter: parent.verticalCenter
 					anchors.verticalCenterOffset: -1
 
-					style: Text.Outline
-					styleColor: "transparent"
+					style: searching ? Text.Normal : Text.Outline
+					styleColor: searching ? "transparent" : "#66000000"
 					z: 5
 				}
 

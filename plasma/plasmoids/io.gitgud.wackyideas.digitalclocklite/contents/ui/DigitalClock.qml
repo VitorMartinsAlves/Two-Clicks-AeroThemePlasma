@@ -33,6 +33,14 @@ import org.kde.plasma.private.digitalclock
 Item {
     id: main
 
+    // The taskbar is glass, unlike the light calendar and settings dialogs.
+    readonly property bool onTaskbar: Plasmoid.location === PlasmaCore.Types.BottomEdge
+        || Plasmoid.location === PlasmaCore.Types.TopEdge
+        || Plasmoid.location === PlasmaCore.Types.LeftEdge
+        || Plasmoid.location === PlasmaCore.Types.RightEdge
+    readonly property color glassTextColor: onTaskbar ? "#ffffff" : Kirigami.Theme.textColor
+    readonly property color glassTextOutline: onTaskbar ? "#66000000" : "transparent"
+
     property string timeFormat
     property date currentTime
 
@@ -538,12 +546,13 @@ Item {
                 width: 1
                 visible: main.showDate && main.oneLineMode
 
-                color: Kirigami.Theme.textColor
+                color: main.glassTextColor
                 opacity: 0.4
             }
 
             PlasmaComponents3.Label  {
                 id: timeLabel
+                color: main.glassTextColor
 
                 renderType: Text.NativeRendering
                 font {
@@ -559,7 +568,7 @@ Item {
                     if(Screen.devicePixelRatio >= 2.0) return Text.Normal;
                     return Text.Raised;
                 }
-                styleColor: "transparent"
+                styleColor: main.glassTextOutline
                 //text:
                 leftPadding: ((showDate && dateFormat === Qt.ISODate) ? 1 : 0)
                 verticalAlignment: Text.AlignVCenter
@@ -568,6 +577,7 @@ Item {
 
             PlasmaComponents3.Label {
                 id: timezoneLabel
+                color: main.glassTextColor
 
                 renderType: Text.NativeRendering
                 font.weight: timeLabel.font.weight
@@ -576,7 +586,7 @@ Item {
                 font.hintingPreference: Font.PreferFullHinting
                 minimumPixelSize: 1
 
-                styleColor: "transparent"
+                styleColor: main.glassTextOutline
                 style: {
                     if(Screen.devicePixelRatio == 1.0) return Text.Outline;
                     if(Screen.devicePixelRatio >= 2.0) return Text.Normal;
@@ -590,6 +600,7 @@ Item {
 
         PlasmaComponents3.Label {
             id: dateLabel
+            color: main.glassTextColor
 
             visible: main.showDate
             renderType: Text.NativeRendering
@@ -604,7 +615,7 @@ Item {
                 if(Screen.devicePixelRatio >= 2.0) return Text.Normal;
                 return Text.Raised;
             }
-            styleColor: "transparent"
+            styleColor: main.glassTextOutline
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter
         }

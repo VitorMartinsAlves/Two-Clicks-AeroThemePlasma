@@ -62,3 +62,17 @@ class AppearanceTests(unittest.TestCase):
         self.assertIn("let py = area.y + area.height - height - margin;", source)
         self.assertIn("root.mapToGlobal(0, 0)", source)
         self.assertNotIn("onYChanged: {", source)
+
+    def test_white_text_on_glass(self):
+        start = ROOT / "plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui"
+        sidebar = (start / "SidePanelItemDelegate.qml").read_text()
+        self.assertIn('color: "#ffffff"', sidebar)
+        self.assertNotIn("id: label_highlight", sidebar)
+        menu = (start / "MenuRepresentation.qml").read_text()
+        self.assertIn('color: searching ? shutdownTextColor : "#ffffff"', menu)
+        self.assertIn('property color leftPanelBackgroundColor: "white"', menu)
+        clock = (ROOT / "plasma/plasmoids/io.gitgud.wackyideas.digitalclocklite/contents/ui/DigitalClock.qml").read_text()
+        self.assertIn('onTaskbar ? "#ffffff" : Kirigami.Theme.textColor', clock)
+        for label in ("timeLabel", "timezoneLabel", "dateLabel"):
+            self.assertRegex(clock, r"id: " + label + r"\s+color: main\.glassTextColor")
+        self.assertEqual(clock.count("styleColor: main.glassTextOutline"), 3)
