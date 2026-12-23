@@ -43,16 +43,21 @@ SKIP_DEPS=0
 NO_HOST_SPAWN=0
 ASSUME_YES=0
 BUILD_FROM_SOURCE=0
+REPAIR_LOGIN=0
 
 for arg in "$@"; do
     case "$arg" in
+        --repair-login)
+            REPAIR_LOGIN=1
+            ;;
         --build-from-source)
             BUILD_FROM_SOURCE=1
             ;;
         --help|-h)
-            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source]' \
+            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source] [--repair-login]' \
                 'Por padrao, instala os binarios publicados (Arch/CachyOS x86_64).' \
-                '--build-from-source: compila localmente, somente se solicitado.'
+                '--build-from-source: compila localmente, somente se solicitado.' \
+                '--repair-login: corrige a tela de bloqueio e ativa o tema SDDM ja instalado, sem recompilar.'
             exit 0
             ;;
         --skip-deps)
@@ -302,10 +307,20 @@ copy_manifest() {
     log "Manifest acumulado: $manifest_target"
 }
 
+repair_login() {
+    "$SU_CMD" python3 "$SCRIPT_DIR/scripts/repair_login.py"
+}
+
+if [[ "$REPAIR_LOGIN" -eq 1 ]]; then
+    repair_login
+    exit 0
+fi
+
 if [[ "$BUILD_FROM_SOURCE" -eq 0 ]]; then
     # shellcheck source=scripts/prebuilt.sh
     source "$SCRIPT_DIR/scripts/prebuilt.sh"
     install_prebuilt
+    repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
     exit 0
 fi
 
@@ -382,6 +397,10 @@ bash "$CUR_DIR/scripts/check-gadget-manifest.sh" "$CUR_DIR/repos/aeroshell-gadge
 
 build_install_cmake "$CUR_DIR" "$CUR_DIR/build" "-DCMAKE_INSTALL_LIBEXECDIR=$LIBEXEC_DIR"
 copy_manifest "$CUR_DIR/build/install_manifest.txt" aerothemeplasma_install_manifest.txt
+
+if [[ "${ATP_CI_BUILD:-0}" != 1 ]]; then
+    repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
+fi
 
 log "Instalacao concluida. Gadgets: catpswin56 e colaboradores AeroShell (AGPL-3.0)."
 printf 'Reinicie a sessao do Plasma (ou entre na sessao AeroThemePlasma no SDDM) para carregar todos os componentes.\n'

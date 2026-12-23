@@ -425,3 +425,23 @@ The binary installer checks all installed ABI-sensitive package versions before 
 The updated release ships a light palette for standard and translucent Seven-Black controls and a SMOD caption renderer that draws the title once with a softer halo. The original glass and window button assets remain intact. After installing the new release, log out and back in. If an existing user profile still has stale colors, run `plasma-apply-colorscheme BreezeLight && plasma-apply-colorscheme Aero` and `kvantummanager --set Windows7Aero` as the desktop user; log out again. The OOTB wizard explicitly applies the full Aero palette on new setups. Browser-specific dark modes are not changed.
 
 Notifications default to the bottom right in automatic (Close to Widget) mode. Explicit KDE notification placement preferences remain respected. Tray flyouts use the available screen bounds and the panel edge, including monitors with nonzero screen origins.
+
+
+### Reparar a tela de bloqueio e o login (SDDM)
+
+Para uma instalação existente, atualize o checkout e rode, como usuário normal:
+
+```bash
+git pull --ff-only
+bash install.sh --repair-login
+```
+
+O reparo não baixa binários nem recompila. Ele corrige somente a cor do rótulo Switch User no QML instalado e seleciona o tema SDDM em `/etc/sddm.conf`, que tem precedência sobre os arquivos de `/etc/sddm.conf.d/`. O snapshot de rollback existente é preservado. As demais configurações do SDDM e a autenticação não são modificadas. O instalador também executa o reparo nas novas instalações (fora do CI).
+
+Antes de reiniciar, teste a tela de login em uma janela (não encerra a sessão):
+
+```bash
+sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-theme-mod
+```
+
+Feche a janela de teste, encerre a sessão ou reinicie quando estiver pronto. Se o reparo indicar outro gerenciador de login, confira `systemctl show -p Id --value display-manager.service`: o tema SDDM não é compatível com o Plasma Login Manager. O reparo nunca troca o gerenciador de login nem reinicia serviços por conta própria. Se o teste mostrar o tema padrão, confira os erros QML no terminal e `journalctl -b -u sddm --no-pager`.

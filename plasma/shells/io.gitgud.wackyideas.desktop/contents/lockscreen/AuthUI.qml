@@ -405,6 +405,8 @@ Item {
 
                         focusPolicy: Qt.TabFocus
                         text: i18nd("kscreenlocker_greet", "Switch User")
+                        // Glass buttons must not inherit the desktop light palette.
+                        label.color: "white"
                         label.font.pointSize: 11
 
                         onClicked: root.switchUserClicked()
