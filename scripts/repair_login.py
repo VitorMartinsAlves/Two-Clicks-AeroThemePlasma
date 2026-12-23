@@ -166,6 +166,17 @@ def wizard_paths():
     return paths
 
 
+def configured_manager(link=Path("/etc/systemd/system/display-manager.service")):
+    """Prefer the next-boot alias over the currently loaded systemd unit."""
+    if link.is_symlink():
+        return link.resolve(strict=True).name
+    result = subprocess.run(
+        ["systemctl", "show", "--property=Id", "--value", "display-manager.service"],
+        capture_output=True, text=True, check=False,
+    )
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def main():
     if os.geteuid() != 0:
         print("Run via sudo (or install.sh --repair-login).", file=sys.stderr)
@@ -185,13 +196,9 @@ def main():
 
         # SDDM and the newer Plasma Login Manager are different services.
         # Never silently switch the display manager or terminate the session.
-        result = subprocess.run(
-            ["systemctl", "show", "--property=Id", "--value", "display-manager.service"],
-            capture_output=True, text=True, check=False,
-        )
-        manager = result.stdout.strip()
-        if result.returncode != 0 or manager != "sddm.service":
-            raise ValueError(f"Configured display manager is {manager or 'unknown'}, not sddm.service. Select SDDM explicitly before applying its theme.")
+        manager = configured_manager()
+        if manager != "sddm.service":
+            raise ValueError(f"Configured display manager is {manager or 'unknown'}, not sddm.service. Select SDDM explicitly before applying its theme (Arch/CachyOS: sudo systemctl enable --force sddm.service; do not use --now).")
         activate(CONFIG, MANIFEST, wizard_paths())
         print(f"SDDM: {THEME} selected in {CONFIG} (highest configuration precedence).")
         print("No services restarted. Test the theme before rebooting.")

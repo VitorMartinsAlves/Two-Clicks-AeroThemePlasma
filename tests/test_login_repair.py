@@ -2,14 +2,28 @@ import sys
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from repair_login import activate, fix_lock_label, set_sddm_theme
+from repair_login import activate, configured_manager, fix_lock_label, set_sddm_theme
 from restore_config import restore_manifest
 
 
 class LoginRepairTests(unittest.TestCase):
+    def test_next_boot_manager_takes_precedence(self):
+        with tempfile.TemporaryDirectory() as root:
+            root = Path(root)
+            link = root / "display-manager.service"
+            for name in ("plasmalogin.service", "sddm.service"):
+                unit = root / name
+                unit.touch()
+                link.unlink(missing_ok=True)
+                link.symlink_to(unit)
+                with patch("repair_login.subprocess.run") as systemctl:
+                    self.assertEqual(name, configured_manager(link))
+                    systemctl.assert_not_called()
+
     def test_light_palette_does_not_affect_switch_user(self):
         source = ROOT / "plasma/shells/io.gitgud.wackyideas.desktop/contents/lockscreen/AuthUI.qml"
         content = source.read_text()

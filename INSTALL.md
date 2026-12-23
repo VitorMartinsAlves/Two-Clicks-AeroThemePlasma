@@ -444,4 +444,12 @@ Antes de reiniciar, teste a tela de login em uma janela (não encerra a sessão)
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/sddm-theme-mod
 ```
 
-Feche a janela de teste, encerre a sessão ou reinicie quando estiver pronto. Se o reparo indicar outro gerenciador de login, confira `systemctl show -p Id --value display-manager.service`: o tema SDDM não é compatível com o Plasma Login Manager. O reparo nunca troca o gerenciador de login nem reinicia serviços por conta própria. Se o teste mostrar o tema padrão, confira os erros QML no terminal e `journalctl -b -u sddm --no-pager`.
+Feche a janela de teste. Se o reparo indicar `plasmalogin.service`, o tema SDDM não é compatível com o Plasma Login Manager. No Arch/CachyOS, com o pacote SDDM já instalado e o teste acima funcionando, selecione o SDDM para o próximo boot:
+
+```bash
+sudo systemctl enable --force sddm.service
+readlink -f /etc/systemd/system/display-manager.service
+bash install.sh --repair-login
+```
+
+O link deve apontar para `sddm.service`. Não use `--now`, pois trocar serviços em execução pode encerrar a sessão gráfica. Reinicie apenas depois que o reparo terminar com sucesso. Para voltar ao Plasma Login Manager, use `sudo systemctl enable --force plasmalogin.service` e reinicie. O reparo nunca troca o gerenciador de login nem reinicia serviços por conta própria. Se o teste mostrar o tema padrão, confira os erros QML no terminal e `journalctl -b -u sddm --no-pager`.
