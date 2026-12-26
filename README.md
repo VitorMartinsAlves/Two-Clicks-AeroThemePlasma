@@ -476,3 +476,55 @@ Decoration themes:
 ![taskbar_tooltips](screenshots/seventasks_media.png)
 ![taskbar_inactive](screenshots/seventasks_inactive.png)
 ![taskbar_compact](screenshots/seventasks_compact.png)
+
+
+## Aparência dos aplicativos Wine
+
+A instalação normal aplica a integração opcional ao prefixo Wine existente
+(`WINEPREFIX` ou `~/.wine`), tanto no modo binário quanto no modo fonte.
+Wine não é instalado como dependência e prefixos inexistentes não são criados.
+Para atualizar apenas Wine, sem recompilar ou instalar o Plasma:
+
+```bash
+git pull --ff-only
+bash install.sh --wine-only
+```
+
+O módulo usa o tema VistaVG Ultimate se ele já estiver instalado no prefixo;
+caso contrário, utiliza o estilo visual fornecido pelo Wine (quando disponível).
+Também aplica uma paleta azul-cinza aos controles clássicos e ajusta os seis
+LOGFONTs de interface para 9 pt a 96 DPI, usando Segoe UI local quando disponível
+ou uma fonte livre já instalada. Não é uma cópia do tema nativo do Windows.
+
+É possível fornecer um arquivo de tema local compatível com o motor uxtheme
+(por exemplo, um estilo MSStyles de formato 3 compatível com seu Wine) e fontes
+obtidas legalmente, sem redistribuição no projeto:
+
+```bash
+python3 scripts/wine_aero.py --prefix "$HOME/.wine"     --theme "/caminho/tema.msstyles" --font-dir "/caminho/fontes"
+```
+
+O diretório opcional de fontes usa os nomes `segoeui.ttf`, `segoeuib.ttf`,
+`segoeuii.ttf`, `segoeuiz.ttf`, `segoeuil.ttf`, `seguisb.ttf`, `seguisym.ttf`.
+O arquivo regular é obrigatório nesse modo. Valores alternativos do tema podem
+ser selecionados com `--color-name` e `--size-name`. O Wine precisa suportar
+o formato do arquivo; o script não converte estilos do Windows.
+Também é possível passar `ATP_WINE_THEME`, `ATP_WINE_FONT_DIR` e
+`ATP_WINE_BIN` ao instalador para selecionar recursos locais/runner.
+
+O backup persistente registra exclusivamente as configurações alteradas e
+arquivos adicionados em `${XDG_STATE_HOME:-$HOME/.local/state}/aerothemeplasma/wine/`.
+A restauração preserva alterações posteriores e não substitui o registro inteiro.
+Para restaurar apenas Wine:
+
+```bash
+python3 scripts/wine_aero.py --restore
+```
+
+Para cada prefixo personalizado (inclusive novos prefixos, após inicializá-los),
+use `--prefix /caminho/do/prefixo` com o runner Wine correspondente. Prefixos
+Proton/Flatpak não são modificados automaticamente. Feche os programas antes de
+aplicar ou restaurar e reabra depois; o script não mata processos Wine nem altera
+a versão do Windows. Aplicativos que desenham controles próprios podem ignorar
+parte ou todo o estilo. Use `bash install.sh --skip-wine` para não aplicar
+a integração e `bash uninstall.sh --skip-wine` para preservá-la na desinstalação.

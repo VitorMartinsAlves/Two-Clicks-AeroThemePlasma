@@ -3,21 +3,24 @@ set -Eeuo pipefail
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 ASSUME_YES=0
+SKIP_WINE=0
 TEST_MODE="${ATP_UNINSTALL_TEST_MODE:-0}"
 SYSTEM_ROOT="${ATP_UNINSTALL_TEST_ROOT:-}"
 TEST_OWNED="${ATP_UNINSTALL_TEST_OWNED:-}"
 
 usage() {
     cat <<EOF
-Uso: $(basename "$0") [--yes|-y]
+Uso: $(basename "$0") [--yes|-y] [--skip-wine]
 
   --yes, -y  Remove os arquivos sem pedir confirmacao.
+  --skip-wine  Preserva a aparencia do Wine.
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --yes|-y) ASSUME_YES=1 ;;
+        --skip-wine) SKIP_WINE=1 ;;
         -h|--help)
             usage
             exit 0
@@ -250,7 +253,7 @@ done
 
 printf 'Foram encontrados %d caminho(s) existente(s) nos manifestos.\n' "${#INSTALLED_FILES[@]}"
 
-if [[ "$ASSUME_YES" -eq 0 ]] && { [[ "${#INSTALLED_FILES[@]}" -gt 0 ]] || rollback_snapshot_exists; }; then
+if [[ "$ASSUME_YES" -eq 0 ]] && { [[ "${#INSTALLED_FILES[@]}" -gt 0 ]] || rollback_snapshot_exists || { [[ "$TEST_MODE" != "1" && "$SKIP_WINE" -eq 0 ]] && [[ -d "${XDG_STATE_HOME:-$HOME/.local/state}/aerothemeplasma/wine" ]]; }; }; then
     [[ -t 0 ]] || die "Execucao sem terminal. Revise os manifestos/snapshots e execute novamente com --yes para confirmar."
     read -r -p "Deseja desinstalar o AeroThemePlasma e restaurar suas configuracoes? [y/N] " answer
     case "$answer" in
@@ -263,6 +266,13 @@ if [[ "$ASSUME_YES" -eq 0 ]] && { [[ "${#INSTALLED_FILES[@]}" -gt 0 ]] || rollba
 fi
 
 restore_configuration
+
+if [[ "$TEST_MODE" != "1" && "$SKIP_WINE" -eq 0 ]]; then
+    if [[ -f "$SCRIPT_DIR/scripts/wine_aero.py" ]] && command -v python3 >/dev/null; then
+        python3 "$SCRIPT_DIR/scripts/wine_aero.py" --restore --optional \
+            || warn "Restauracao Wine incompleta; execute scripts/wine_aero.py --restore com o prefixo correto."
+    fi
+fi
 
 local_index=0
 for path in "${LOGICAL_FILES[@]}"; do

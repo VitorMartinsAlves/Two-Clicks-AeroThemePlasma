@@ -44,9 +44,17 @@ NO_HOST_SPAWN=0
 ASSUME_YES=0
 BUILD_FROM_SOURCE=0
 REPAIR_LOGIN=0
+WINE_ONLY=0
+SKIP_WINE=0
 
 for arg in "$@"; do
     case "$arg" in
+        --wine-only)
+            WINE_ONLY=1
+            ;;
+        --skip-wine)
+            SKIP_WINE=1
+            ;;
         --repair-login)
             REPAIR_LOGIN=1
             ;;
@@ -54,9 +62,11 @@ for arg in "$@"; do
             BUILD_FROM_SOURCE=1
             ;;
         --help|-h)
-            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source] [--repair-login]' \
+            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source] [--repair-login] [--wine-only|--skip-wine]' \
                 'Por padrao, instala os binarios publicados (Arch/CachyOS x86_64).' \
                 '--build-from-source: compila localmente, somente se solicitado.' \
+                '--wine-only: aplica a aparencia somente no prefixo Wine atual (WINEPREFIX ou ~/.wine).' \
+                '--skip-wine: pula a integracao opcional com Wine.' \
                 '--repair-login: corrige a tela de bloqueio e ativa o tema SDDM ja instalado, sem recompilar.'
             exit 0
             ;;
@@ -96,6 +106,18 @@ fi
 if [[ "$(id -u)" -eq 0 ]]; then
     die "Nao execute este script como root. Rode como usuario normal; ele pedira sudo/doas quando precisar."
 fi
+
+if [[ "$WINE_ONLY" -eq 1 ]]; then
+    [[ "$SKIP_WINE" -eq 0 && "$REPAIR_LOGIN" -eq 0 && "$BUILD_FROM_SOURCE" -eq 0 ]] || die "Use --wine-only separadamente de outras operacoes."
+    exec python3 "$SCRIPT_DIR/scripts/wine_aero.py"
+fi
+
+apply_wine_appearance() {
+    if [[ "$SKIP_WINE" -eq 0 && "${ATP_CI_BUILD:-0}" != 1 ]]; then
+        python3 "$SCRIPT_DIR/scripts/wine_aero.py" --optional \
+            || warn "Ajuste Wine incompleto. Confira a mensagem acima e execute bash install.sh --wine-only."
+    fi
+}
 
 SU_CMD=sudo
 if ! command -v "$SU_CMD" >/dev/null 2>&1; then
@@ -320,6 +342,7 @@ if [[ "$BUILD_FROM_SOURCE" -eq 0 ]]; then
     # shellcheck source=scripts/prebuilt.sh
     source "$SCRIPT_DIR/scripts/prebuilt.sh"
     install_prebuilt
+    apply_wine_appearance
     repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
     exit 0
 fi
@@ -399,6 +422,7 @@ build_install_cmake "$CUR_DIR" "$CUR_DIR/build" "-DCMAKE_INSTALL_LIBEXECDIR=$LIB
 copy_manifest "$CUR_DIR/build/install_manifest.txt" aerothemeplasma_install_manifest.txt
 
 if [[ "${ATP_CI_BUILD:-0}" != 1 ]]; then
+    apply_wine_appearance
     repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
 fi
 
