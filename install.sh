@@ -46,9 +46,16 @@ BUILD_FROM_SOURCE=0
 REPAIR_LOGIN=0
 WINE_ONLY=0
 SKIP_WINE=0
+WALLPAPER_ONLY=0
 
 for arg in "$@"; do
     case "$arg" in
+        --wallpaper-only)
+            WALLPAPER_ONLY=1
+            ;;
+        --wallpaper=*)
+            ATP_WALLPAPER="${arg#*=}"
+            ;;
         --wine-only)
             WINE_ONLY=1
             ;;
@@ -62,9 +69,11 @@ for arg in "$@"; do
             BUILD_FROM_SOURCE=1
             ;;
         --help|-h)
-            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source] [--repair-login] [--wine-only|--skip-wine]' \
+            printf '%s\n' 'Uso: bash install.sh [--yes] [--skip-deps] [--build-from-source] [--repair-login] [--wine-only|--skip-wine] [--wallpaper-only] [--wallpaper=arquivo.webp]' \
                 'Por padrao, instala os binarios publicados (Arch/CachyOS x86_64).' \
                 '--build-from-source: compila localmente, somente se solicitado.' \
+                '--wallpaper-only: atualiza apenas o wallpaper do Aero ja instalado.' \
+                '--wallpaper=arquivo.webp: usa a imagem local escolhida pelo usuario.' \
                 '--wine-only: aplica a aparencia somente no prefixo Wine atual (WINEPREFIX ou ~/.wine).' \
                 '--skip-wine: pula a integracao opcional com Wine.' \
                 '--repair-login: corrige a tela de bloqueio e ativa o tema SDDM ja instalado, sem recompilar.'
@@ -108,7 +117,7 @@ if [[ "$(id -u)" -eq 0 ]]; then
 fi
 
 if [[ "$WINE_ONLY" -eq 1 ]]; then
-    [[ "$SKIP_WINE" -eq 0 && "$REPAIR_LOGIN" -eq 0 && "$BUILD_FROM_SOURCE" -eq 0 ]] || die "Use --wine-only separadamente de outras operacoes."
+    [[ "$SKIP_WINE" -eq 0 && "$REPAIR_LOGIN" -eq 0 && "$BUILD_FROM_SOURCE" -eq 0 && "$WALLPAPER_ONLY" -eq 0 ]] || die "Use --wine-only separadamente de outras operacoes."
     exec python3 "$SCRIPT_DIR/scripts/wine_aero.py"
 fi
 
@@ -333,15 +342,32 @@ repair_login() {
     "$SU_CMD" python3 "$SCRIPT_DIR/scripts/repair_login.py"
 }
 
+# shellcheck source=scripts/install_wallpaper.sh
+source "$CUR_DIR/scripts/install_wallpaper.sh"
+
+if [[ "$WALLPAPER_ONLY" -eq 1 ]]; then
+    [[ "$REPAIR_LOGIN" -eq 0 && "$BUILD_FROM_SOURCE" -eq 0 ]] || die "Use --wallpaper-only separadamente."
+    resolve_wallpaper_source
+    install_wallpaper_system
+    install_wallpaper_user
+    exit 0
+fi
+
 if [[ "$REPAIR_LOGIN" -eq 1 ]]; then
     repair_login
     exit 0
+fi
+
+if [[ "${ATP_CI_BUILD:-0}" != 1 ]]; then
+    resolve_wallpaper_source
 fi
 
 if [[ "$BUILD_FROM_SOURCE" -eq 0 ]]; then
     # shellcheck source=scripts/prebuilt.sh
     source "$SCRIPT_DIR/scripts/prebuilt.sh"
     install_prebuilt
+    install_wallpaper_system
+    install_wallpaper_user
     apply_wine_appearance
     repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
     exit 0
@@ -422,6 +448,7 @@ build_install_cmake "$CUR_DIR" "$CUR_DIR/build" "-DCMAKE_INSTALL_LIBEXECDIR=$LIB
 copy_manifest "$CUR_DIR/build/install_manifest.txt" aerothemeplasma_install_manifest.txt
 
 if [[ "${ATP_CI_BUILD:-0}" != 1 ]]; then
+    install_wallpaper_user
     apply_wine_appearance
     repair_login || warn "Tema de login nao ativado. Confira o erro acima e execute bash install.sh --repair-login."
 fi

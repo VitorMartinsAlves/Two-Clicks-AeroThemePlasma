@@ -1,0 +1,10 @@
+{
+    "KPackageStructure": "Wallpaper/Images",
+    "KPlugin": {
+        "Id": "AeroThemePlasmaWallpaper",
+        "Name": "AeroThemePlasma Wallpaper",
+        "Description": "Default desktop background for AeroThemePlasma",
+        "License": "See repository and individual artwork notices",
+        "Version": "1.0"
+    }
+}

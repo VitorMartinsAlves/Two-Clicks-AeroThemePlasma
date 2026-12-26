@@ -528,3 +528,32 @@ aplicar ou restaurar e reabra depois; o script não mata processos Wine nem alte
 a versão do Windows. Aplicativos que desenham controles próprios podem ignorar
 parte ou todo o estilo. Use `bash install.sh --skip-wine` para não aplicar
 a integração e `bash uninstall.sh --skip-wine` para preservá-la na desinstalação.
+
+
+## Wallpaper padrão do AeroThemePlasma
+
+O tema global Windows 7 style (`authui7`) contém um wallpaper próprio, com
+a arte Aero já disponível no repositório como fallback. A sessão Aero também
+aplica o fundo aos desktops existentes na primeira entrada após a instalação
+ou alteração da imagem, sem sobrescrever escolhas posteriores em cada login.
+
+Para usar sua imagem WebP pessoal (por exemplo, a imagem oficial do Windows 7
+obtida legalmente), salve o arquivo localmente e passe seu caminho:
+
+```bash
+bash install.sh --wallpaper="$HOME/Downloads/windows-7-official-3840x2160-13944.webp"
+```
+
+Para atualizar uma instalação existente sem recompilar ou baixar os binários:
+
+```bash
+git pull --ff-only
+bash install.sh --wallpaper-only --wallpaper="$HOME/Downloads/windows-7-official-3840x2160-13944.webp"
+```
+
+O nome acima é detectado automaticamente na pasta do repositório, Downloads ou
+Imagens. A imagem pessoal permanece apenas no diretório de dados do usuário
+(`~/.local/share/wallpapers/AeroThemePlasmaWallpaper` por padrão); não é
+redistribuída nas releases. O perfil KDE padrão não recebe a aplicação automática
+da sessão Aero. Se já tiver configurado um fundo personalizado no KDE, selecione
+a opção de wallpaper do tema nas configurações de aparência.

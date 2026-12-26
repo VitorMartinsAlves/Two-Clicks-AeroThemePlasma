@@ -11,6 +11,7 @@ def allowed(path):
         or path.startswith("/etc/xdg/aerothemeplasma/")
         or path in {
             "/etc/xdg/autostart/x-atpootb.desktop",
+            "/etc/xdg/autostart/x-atp-wallpaper.desktop",
             "/etc/xdg/autostart/uac-polkit-agent.desktop",
             "/etc/systemd/user/plasma-polkit-agent.service.d/uac-polkit-agent.conf",
             "/etc/fonts/conf.d/95-segoeui-hinting.conf",

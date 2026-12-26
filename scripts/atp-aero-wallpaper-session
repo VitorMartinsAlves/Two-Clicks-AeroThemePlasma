@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# The global theme uses its own native Wallpaper default. This helper also
+# updates existing desktops when the dedicated Aero shell is first launched.
+set -euo pipefail
+
+[[ "${PLASMA_DEFAULT_SHELL:-}" == io.gitgud.wackyideas.desktop ]] || exit 0
+command -v plasma-apply-wallpaperimage >/dev/null || exit 0
+
+package=AeroThemePlasmaWallpaper
+user_package="${XDG_DATA_HOME:-$HOME/.local/share}/wallpapers/$package"
+system_package="/usr/share/wallpapers/$package"
+if [[ -f "$user_package/contents/images/2048x1152.webp" ]]; then
+    image="$user_package/contents/images/2048x1152.webp"
+else
+    image="$system_package/contents/images/1920x1080.svg"
+fi
+[[ -r "$image" ]] || exit 0
+
+state="${XDG_STATE_HOME:-$HOME/.local/state}/aerothemeplasma"
+marker="$state/wallpaper-applied"
+digest="$(sha256sum < "$image")"
+# Only once for each installed image: respect changes made later by the user.
+if [[ -f "$marker" && "$(cat "$marker")" == "$digest" ]]; then
+    exit 0
+fi
+mkdir -p "$state"
+for ((attempt=0; attempt<10; attempt++)); do
+    if plasma-apply-wallpaperimage "$image"; then
+        printf '%s\n' "$digest" > "$marker"
+        exit 0
+    fi
+    sleep 2
+done
+exit 1

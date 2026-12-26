@@ -6,3 +6,5 @@ add_subdirectory(color_scheme)
 add_subdirectory(desktoptheme)
 add_subdirectory(look-and-feel)
 add_subdirectory(layout-templates)
+
+add_subdirectory(wallpapers)

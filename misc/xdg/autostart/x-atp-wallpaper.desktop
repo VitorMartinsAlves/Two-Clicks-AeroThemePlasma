@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=AeroThemePlasma Wallpaper
+Exec=/usr/bin/atp-aero-wallpaper-session
+OnlyShowIn=KDE;
+X-KDE-autostart-after=panel
+Terminal=false
+StartupNotify=false
